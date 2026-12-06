@@ -343,6 +343,20 @@
     "--si-hevc"
    ],
    "text": "Put back open_gate_5760x3840_si_hevc_test without a cold boot."
+  },
+  {
+   "name": "4-Axis Anamorphic IBIS Roll Lock (offline-emulated)",
+   "args": [
+    "ibisroll"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Disables IBIS Roll compensation (i16: 3 aligned words in cpapp-b.bin) while preserving Pitch, Yaw, X, and Y stabilization."
+  },
+  {
+   "name": "Put back 4-Axis Anamorphic IBIS Roll Lock",
+   "args": [
+    "ibisroll-putback"
+   ],
+   "text": "Restores stock 5-axis IBIS Roll compensation (i17)."
   }
  ],
  "choices": [
@@ -392,6 +406,14 @@
   }
  ],
  "boxes": [
+  {
+   "name": "4-Axis Anamorphic IBIS Roll Lock (--ibisroll, offline-emulated)",
+   "args": [
+    "--ibisroll"
+   ],
+   "default": false,
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Appends i16 (i17 on putback) to lock IBIS Roll while keeping Pitch/Yaw/X/Y."
+  },
   {
    "name": "De-Squeeze Display menu",
    "args": [

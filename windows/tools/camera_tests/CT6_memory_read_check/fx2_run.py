@@ -184,7 +184,7 @@ WRITE_STEPS = {
 def step_level(key):
     """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
     dump, rdD) keeps its old reading, everything after the first letter. Keys of the 6.9K state have two letters because the single letters are all taken."""
-    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    m = re.fullmatch(r"[A-Za-z]+(\d+)", key)
     return m.group(1) if m else key[1:]
 
 
@@ -203,8 +203,13 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+WRITE_STEPS.update({
+    # i16 / i17: 4-Axis Anamorphic IBIS Roll Lock in cpapp-b.bin (ibisroll_fx2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+    "i16": ("libJit_fx2_ibis16.so", "8ca6e2896f7e82135a85ac21f0cf894c096526afedce7aa73989e84555e9a8a5", "apply ibisroll_fx2_v1 (4-axis Anamorphic IBIS Roll Lock: 3 aligned words in cpapp-b.bin; OFFLINE-EMULATED ONLY)"),
+    "i17": ("libJit_fx2_ibis17.so", "1323e7c1995dd57ab51420ca37fedbe1e79566f078d9f3a49b34d08a777bdff9", "put back ibisroll_fx2_v1 (restore 5-axis stock IBIS Roll)"),
+})
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "i": 5500}[k[0]] + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
