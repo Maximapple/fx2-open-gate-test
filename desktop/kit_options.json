@@ -343,6 +343,20 @@
     "--si-hevc"
    ],
    "text": "Put back open_gate_5760x3840_si_hevc_test without a cold boot."
+  },
+  {
+   "name": "3:2 XML sidecar + AVC level fix (offline-emulated)",
+   "args": [
+    "xml3x2"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE. Fixes M01.XML VideoLayout (real open-gate dimensions, omits bogus 16:9) and Long-GOP AVC level (h >= 2160) for open-gate modes while leaving 1080p/720p/16:9 stock."
+  },
+  {
+   "name": "Put back 3:2 XML sidecar + AVC level fix",
+   "args": [
+    "xml3x2-putback"
+   ],
+   "text": "Restores the NrtMetaWrapper::Init hook first, then AVC level and .rela.dyn cave (x20)."
   }
  ],
  "choices": [

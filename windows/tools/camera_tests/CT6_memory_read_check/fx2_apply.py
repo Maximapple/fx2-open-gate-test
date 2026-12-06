@@ -163,6 +163,9 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
+# Scoped 3:2 NRT XML sidecar (.rela.dyn cave 0x69dd8 + hook 0x24f7a4) + Long-GOP AVC level fix (0x21ef9c) in libmpr.so (xml3x2_fx2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+STEPS["xml3x2"] = ("x19",)
+STEPS["xml3x2-putback"] = ("x20",)
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -684,7 +687,7 @@ def main():
             raise SystemExit("--dsq-menu goes with a form that has the screen step S16 (apply, screen, squeeze, og2560, og57, og2560si, og57si) or "
                              "its put back S17 (putback, screen-putback, putback-2560, putback-57 and the S-I put backs), not with --no-screen: the "
                              "menu drives the preview lines S16 sets up. Nothing was sent.")
-    applying = a.what in ("apply", "screen") + TESTS
+    applying = a.what in ("apply", "screen", "xml3x2") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -707,6 +710,11 @@ def main():
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in ("xml3x2", "xml3x2-putback"):
+        say("SCOPED 3:2 XML SIDECAR + AVC LEVEL FIX (xml3x2_fx2_v1): OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE.")
+        say("  Scoped libmpr.so .rela.dyn cave at 0x69dd8 + Long-GOP AVC level fix at 0x21ef9c + hook at 0x24f7a4 LAST.")
+        say("  Fixes M01.XML VideoLayout (real open-gate width/height, omits bogus aspectRatio=\"16:9\") and MP4 avcC level for open-gate clips only; stock 1080p/720p/16:9 untouched.")
+        say("  Put back restores hook 0x24f7a4 FIRST (x20), then AVC level and cave. A cold boot (battery out for 10 seconds) also returns it to stock.")
     if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")

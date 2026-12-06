@@ -1,0 +1,113 @@
+{
+ "design": "xml3x2_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2 (FX2), firmware 1.01",
+ "title": "Scoped 3:2 XML sidecar + Long-GOP XAVC S AVC level polish for open gate",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "generated_by": "build_xml3x2_fx2.py",
+ "artifact_sha256": {
+  "libmpr.so": "c749bfaf0bf66421509870458c26ba89599083bdc08f2d6d36c2e8cb30ef2950"
+ },
+ "window": [
+  "0x69dd8",
+  "0x69e38"
+ ],
+ "cave_used": [
+  "0x69dd8",
+  "0x69e2c"
+ ],
+ "comb_wh_va": "0x2cdc5c",
+ "hooks": [
+  "0x24f7a4"
+ ],
+ "patches": [
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69dd8",
+   "va": "0x69dd8",
+   "old": "10742f000000000001010000560b0000",
+   "new": "80be4079290080521fc02171a1010054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69de8",
+   "va": "0x69de8",
+   "old": "000000000000000028742f0000000000",
+   "new": "88ba40791f013c71410100542a130090",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69df8",
+   "va": "0x69df8",
+   "old": "010100002d0400000000000000000000",
+   "new": "485d4cb90a7d10535fc12171a9000054",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69e08",
+   "va": "0x69e08",
+   "old": "30742f000000000001010000c40a0000",
+   "new": "083d0053a87300b9e0030a2a09008052",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69e18",
+   "va": "0x69e18",
+   "old": "000000000000000038742f0000000000",
+   "new": "bf030239a07700b9bfa30239a9e30139",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-cave",
+   "file_off": "0x69e28",
+   "va": "0x69e28",
+   "old": "01010000",
+   "new": "65960714",
+   "code": true,
+   "note": "scoped NRT XML cave chunk (.rela.dyn)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "L2-lvl-avc",
+   "file_off": "0x21ef9c",
+   "va": "0x21ef9c",
+   "old": "20040054",
+   "new": "22040054",
+   "code": true,
+   "note": "Long-GOP AVC level b.eq -> b.hs (h >= 2160)"
+  },
+  {
+   "binary": "libmpr.so",
+   "kind": "X-hook",
+   "file_off": "0x24f7a4",
+   "va": "0x24f7a4",
+   "old": "80be4079",
+   "new": "8d69f817",
+   "code": true,
+   "note": "NrtMetaWrapper::Init hook -> cave 0x69dd8 (COMMIT LAST)"
+  }
+ ],
+ "verify": {
+  "ok": true,
+  "nrt_cases": 7,
+  "lvl_cases": 9
+ },
+ "not_checked": [
+  "on a camera"
+ ]
+}
