@@ -194,6 +194,10 @@ WRITE_STEPS = {
     "HM46": ("libJit_fx2_HM46.so", "b6a9aaa34e4cb0690a99ec273f2f0b303f18fae1e97547e8dce5f4a7cddee21d", "check (read-only) hdmi32_pro_fx2_v1: 63 sites and 8 guards in cpapp-b.bin, no write"),
     "HM47": ("libJit_fx2_HM47.so", "c4d9a4ff442694eeeba57ce8059acb908aa4d2114fb51c3932331ebe3c0194e2", "apply hdmi32_pro_fx2_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation; OFFLINE-EMULATED ONLY)"),
     "HM48": ("libJit_fx2_HM48.so", "c6b14e2ba6a6935b3f20dd5bce63fe09f8f4377b1b6f4d2c896c7f4b9f73ef83", "put back hdmi32_pro_fx2_v1"),
+    # De-Squeeze AF / RemoteSend / Tracking Box Fix (desqueeze_af_fx2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)
+    "DA43": ("libJit_fx2_DA43.so", "27aa47aef5236748255993d2532cc08e9b2bb95918222ae98f0990fc00a51426", "check (read-only) desqueeze_af_fx2_v1: 117 sites and 10 guards in cpapp-b.bin, no write"),
+    "DA44": ("libJit_fx2_DA44.so", "39ac72d981d0913c91b265553bde547aa608869405e0a022cbf0f120ebdef982", "apply desqueeze_af_fx2_v1 (AF / RemoteSend / Tracking frame fix for de-squeeze + 3:2 HDMI; OFFLINE-EMULATED ONLY)"),
+    "DA45": ("libJit_fx2_DA45.so", "d787427a1b454eff3050c1b00a370e665ee5bc05c6dfddd49721c0f4ad23e26a", "put back desqueeze_af_fx2_v1"),
 }
 def step_level(key):
     """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
@@ -220,7 +224,7 @@ WRITE_STEPS.update({
 PREFIX_BASES = {
     "L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100,
     "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900,
-    "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "HM": 3200,
+    "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "HM": 3200, "DA": 3300,
     "R": 4100, "O": 4200, "C": 4300,
 }
 
@@ -246,7 +250,7 @@ APP_CODE_STEPS = {
 }
 PINS.update(APP_CODE_STEPS)
 LEVELS.update({k: 195 + i for i, k in enumerate(APP_CODE_STEPS)})
-READ_ONLY_STEPS = ("F18", "HM43", "HM46")
+READ_ONLY_STEPS = ("F18", "HM43", "HM46", "DA43")
 WHICH = "check"
 FULL_HEIGHT_COLUMN = 5          # the register-matrix column of the full-height read-out (ogsq_fx2_v1's S0: mode 0x8c0 column 6 -> 5, as on the A7 IV)
 

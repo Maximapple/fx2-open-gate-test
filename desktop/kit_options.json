@@ -420,6 +420,27 @@
     "hdmi32-pro-putback"
    ],
    "text": "Put back HDMI Cinema OSD preservation (HM48, hdmi32_pro_fx2_v1)."
+  },
+  {
+   "name": "Check de-squeeze AF/Tracking overlay fix (DA43)",
+   "args": [
+    "desqueeze-af-check"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Read-only check of desqueeze_af_fx2_v1 (DA43). Writes nothing."
+  },
+  {
+   "name": "De-squeeze AF/Tracking box fix (DA43 + DA44)",
+   "args": [
+    "desqueeze-af"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Fix cpActAfWindow, cpActAfWindowRemoteSend, and cpActTrackingFrame overlay rejection when de-squeeze or 3:2 HDMI is active (DA43 + DA44). Cold boot restores stock."
+  },
+  {
+   "name": "Put back de-squeeze AF/Tracking fix (DA45)",
+   "args": [
+    "desqueeze-af-putback"
+   ],
+   "text": "Put back de-squeeze AF/Tracking box fix (DA45, desqueeze_af_fx2_v1)."
   }
  ],
  "choices": [
@@ -532,6 +553,14 @@
    ],
    "default": false,
    "text": "Append HM46 + HM47 (hdmi32_pro_fx2_v1, Cinema OSD & chunk 0x17 3:2 preservation); with putback: HM48 first. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
+  },
+  {
+   "name": "De-squeeze AF/Tracking box fix (DA43/DA44/DA45)",
+   "args": [
+    "--desqueeze-af"
+   ],
+   "default": false,
+   "text": "Append DA43 + DA44 (desqueeze_af_fx2_v1, fix AF/RemoteSend/Tracking boxes with de-squeeze or 3:2 HDMI); with putback: DA45 first. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
   }
  ],
  "extra": [
@@ -540,7 +569,8 @@
   "--hbr",
   "--cardspeed",
   "--hdmi32",
-  "--hdmi32-pro"
+  "--hdmi32-pro",
+  "--desqueeze-af"
  ],
  "modes": [
   {

@@ -176,6 +176,10 @@ STEPS["hdmi32-putback"] = ("HM45",)
 STEPS["hdmi32-pro-check"] = ("HM46",)
 STEPS["hdmi32-pro"] = ("HM46", "HM47")
 STEPS["hdmi32-pro-putback"] = ("HM48",)
+# De-Squeeze AF / RemoteSend / Tracking Box Fix (desqueeze_af_fx2_v1); OFFLINE-EMULATED ONLY
+STEPS["desqueeze-af-check"] = ("DA43",)
+STEPS["desqueeze-af"] = ("DA43", "DA44")
+STEPS["desqueeze-af-putback"] = ("DA45",)
 HBR_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "squeeze", "test4", "test7", "putback-hold")
 CARDSPEED_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "og57", "putback-57", "og57si", "putback-57si", "og69", "putback-69", "squeeze", "test4", "test7", "putback-hold") + tuple(BEYOND) + tuple("putback-" + f[2:] for f in BEYOND)
 HDMI32_FORMS = CARDSPEED_FORMS + ("screen", "screen-putback")
@@ -453,7 +457,7 @@ def step_outcome():
 def plan_for(steps, applying):
     """The steps of one session: an apply, screen or test starts with the read-only check, the READY gate in the same connection.
     Steps starting with their own read-only check (e.g. F18, HM43, HM46) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] not in ("F18", "HM43", "HM46") else ()) + tuple(steps)
+    return (("check",) if applying and steps[0] not in ("F18", "HM43", "HM46", "DA43") else ()) + tuple(steps)
 
 
 def engine(name="one_session"):
@@ -621,6 +625,7 @@ def main():
     ap.add_argument("--cardspeed", action="store_true", help="append full card-speed check off (cardspeed_off_fx2_v1, F18 + F19; putback: F20 first) in libmpr.so (OFFLINE-EMULATED ONLY)")
     ap.add_argument("--hdmi32", action="store_true", help="append clean 3:2 HDMI & uncropped de-squeeze (hdmi32_fx2_v1, HM43 + HM44; putback: HM45 first; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--hdmi32-pro", action="store_true", help="append HDMI Cinema OSD & chunk 0x17 3:2 preservation (hdmi32_pro_fx2_v1, HM46 + HM47; putback: HM48 first; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--desqueeze-af", action="store_true", help="append AF/Remote/Tracking box fix for de-squeeze + 3:2 HDMI (desqueeze_af_fx2_v1, DA43 + DA44; putback: DA45 first; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -723,7 +728,12 @@ def main():
             raise SystemExit("--hdmi32-pro goes with %s. Nothing was sent." % ", ".join(HDMI32_FORMS))
         is_pb = a.what.startswith("putback") or a.what == "screen-putback"
         steps = ("HM48",) + steps if is_pb else steps + ("HM46", "HM47")
-    applying = a.what in ("apply", "screen", "hbr", "cardspeed", "hdmi32", "hdmi32-pro") + TESTS
+    if a.desqueeze_af:
+        if a.what not in HDMI32_FORMS:
+            raise SystemExit("--desqueeze-af goes with %s. Nothing was sent." % ", ".join(HDMI32_FORMS))
+        is_pb = a.what.startswith("putback") or a.what == "screen-putback"
+        steps = ("DA45",) + steps if is_pb else steps + ("DA43", "DA44")
+    applying = a.what in ("apply", "screen", "hbr", "cardspeed", "hdmi32", "hdmi32-pro", "desqueeze-af") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -745,7 +755,7 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY (or leave out --replug: "
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This %s." % ("is READ-ONLY (zero memory writes)" if a.what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check") else "WRITES into the running camera's memory (not its firmware, not its settings)"))
+    say("This %s." % ("is READ-ONLY (zero memory writes)" if a.what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check", "desqueeze-af-check") else "WRITES into the running camera's memory (not its firmware, not its settings)"))
     if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")
@@ -797,8 +807,8 @@ def main():
             say("  READ-ONLY: checks libmpr.so's ELF header, 636-byte guard range and both sites; writes nothing.")
         else:
             say("  Risk: if a card cannot keep up, recording stops and the clip can be lost. Cold boot (battery out 10s) or cardspeed-putback restores stock.")
-    elif a.what in ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback"):
-        say("HDMI 3:2 / CINEMA OSD (%s): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01), volatile cpapp RAM only." % " + ".join(steps))
+    elif a.what in ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback", "desqueeze-af-check", "desqueeze-af", "desqueeze-af-putback"):
+        say("HDMI 3:2 / DE-SQUEEZE OVERLAY (%s): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01), volatile cpapp RAM only." % " + ".join(steps))
         if a.what.endswith("-check"):
             say("  READ-ONLY: verifies every guard and site in cpapp-b.bin; writes nothing.")
         else:

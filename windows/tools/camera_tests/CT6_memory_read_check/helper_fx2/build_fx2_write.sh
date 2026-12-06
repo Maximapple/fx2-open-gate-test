@@ -107,6 +107,10 @@ done
 for L in 46 47 48; do
   "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_hdmi32_pro_fx2_v1.h"' -DWORDS_ORDERED=1 readcheck.c "$SEN" -o "$H/libJit_fx2_HM$L.so"
 done
+# De-Squeeze AF / RemoteSend / Tracking Box Fix (desqueeze_af_fx2_v1, DA43..DA45): OFFLINE-EMULATED ONLY
+for L in 43 44 45; do
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_desqueeze_af_fx2_v1.h"' -DWORDS_ORDERED=1 readcheck.c "$SEN" -o "$H/libJit_fx2_DA$L.so"
+done
 # Pull request 18 of the public repo (a contributor's, merged 2026-11-29): open gate beyond 5.7K on PAL (../og_beyond57k/README.md). One letter per
 # size: V 5760x4224, X 6144x3968, Z 6144x4096, T 6528x4224, D 6528x4288; 5/6 sensor side (mode 0x880), 16/17 output words, 19/20 encoder side.
 # The headers are the contributor's (og_beyond57k/make_og_headers.py). The pinned libraries were built from the readcheck.c of the repo's commit
