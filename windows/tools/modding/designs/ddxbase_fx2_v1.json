@@ -1,0 +1,237 @@
+{
+ "design": "ddxbase_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2 (FX2), firmware 1.01",
+ "title": "Open-gate dead/hot-pixel BASE (0x8000) DDX lookup fallback for cpapp-b.bin",
+ "status": "OFFLINE-EMULATED ONLY \u2014 NOT YET RUN ON PHYSICAL HARDWARE",
+ "generated_by": "build_ddxbase_fx2.py",
+ "artifact_sha256": {
+  "cpapp-b.bin": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29"
+ },
+ "cave": {
+  "va": "0xcccf40",
+  "bytes": 116,
+  "words": 29,
+  "xn_limit": "0xccd000"
+ },
+ "live": {
+  "va": "0x950b70",
+  "resume": "0x950b76",
+  "stock": "2b463ef6",
+  "new": "7cf3e6b9"
+ },
+ "words": [
+  {
+   "va": "0xcccf40",
+   "stock": "00000000",
+   "new": "2b460fb4",
+   "note": "cave word 00"
+  },
+  {
+   "va": "0xcccf44",
+   "stock": "00000000",
+   "new": "288840f6",
+   "note": "cave word 01"
+  },
+  {
+   "va": "0xcccf48",
+   "stock": "00000000",
+   "new": "68118842",
+   "note": "cave word 02"
+  },
+  {
+   "va": "0xcccf4c",
+   "stock": "00000000",
+   "new": "2ddd3088",
+   "note": "cave word 03"
+  },
+  {
+   "va": "0xcccf50",
+   "stock": "00000000",
+   "new": "20f40050",
+   "note": "cave word 04"
+  },
+  {
+   "va": "0xcccf54",
+   "stock": "00000000",
+   "new": "40f6c001",
+   "note": "cave word 05"
+  },
+  {
+   "va": "0xcccf58",
+   "stock": "00000000",
+   "new": "884207d0",
+   "note": "cave word 06"
+  },
+  {
+   "va": "0xcccf5c",
+   "stock": "00000000",
+   "new": "40f68001",
+   "note": "cave word 07"
+  },
+  {
+   "va": "0xcccf60",
+   "stock": "00000000",
+   "new": "884203d0",
+   "note": "cave word 08"
+  },
+  {
+   "va": "0xcccf64",
+   "stock": "00000000",
+   "new": "40f62001",
+   "note": "cave word 09"
+  },
+  {
+   "va": "0xcccf68",
+   "stock": "00000000",
+   "new": "88421ed1",
+   "note": "cave word 10"
+  },
+  {
+   "va": "0xcccf6c",
+   "stock": "00000000",
+   "new": "8ab04ff4",
+   "note": "cave word 11"
+  },
+  {
+   "va": "0xcccf70",
+   "stock": "00000000",
+   "new": "00400090",
+   "note": "cave word 12"
+  },
+  {
+   "va": "0xcccf74",
+   "stock": "00000000",
+   "new": "317901f0",
+   "note": "cave word 13"
+  },
+  {
+   "va": "0xcccf78",
+   "stock": "00000000",
+   "new": "600141f0",
+   "note": "cave word 14"
+  },
+  {
+   "va": "0xcccf7c",
+   "stock": "00000000",
+   "new": "1001adf8",
+   "note": "cave word 15"
+  },
+  {
+   "va": "0xcccf80",
+   "stock": "00000000",
+   "new": "041002a8",
+   "note": "cave word 16"
+  },
+  {
+   "va": "0xcccf84",
+   "stock": "00000000",
+   "new": "69462246",
+   "note": "cave word 17"
+  },
+  {
+   "va": "0xcccf88",
+   "stock": "00000000",
+   "new": "83f433ff",
+   "note": "cave word 18"
+  },
+  {
+   "va": "0xcccf8c",
+   "stock": "00000000",
+   "new": "02984ff6",
+   "note": "cave word 19"
+  },
+  {
+   "va": "0xcccf90",
+   "stock": "00000000",
+   "new": "ff718842",
+   "note": "cave word 20"
+  },
+  {
+   "va": "0xcccf94",
+   "stock": "00000000",
+   "new": "08d00a98",
+   "note": "cave word 21"
+  },
+  {
+   "va": "0xcccf98",
+   "stock": "00000000",
+   "new": "0b9902aa",
+   "note": "cave word 22"
+  },
+  {
+   "va": "0xcccf9c",
+   "stock": "00000000",
+   "new": "0d9bc2f6",
+   "note": "cave word 23"
+  },
+  {
+   "va": "0xcccfa0",
+   "stock": "00000000",
+   "new": "3bdb0eb0",
+   "note": "cave word 24"
+  },
+  {
+   "va": "0xcccfa4",
+   "stock": "00000000",
+   "new": "83f4e7bd",
+   "note": "cave word 25"
+  },
+  {
+   "va": "0xcccfa8",
+   "stock": "00000000",
+   "new": "0ab00fbc",
+   "note": "cave word 26"
+  },
+  {
+   "va": "0xcccfac",
+   "stock": "00000000",
+   "new": "c2f634db",
+   "note": "cave word 27"
+  },
+  {
+   "va": "0xcccfb0",
+   "stock": "00000000",
+   "new": "83f4e1bd",
+   "note": "cave word 28"
+  },
+  {
+   "va": "0x950b70",
+   "stock": "2b463ef6",
+   "new": "7cf3e6b9",
+   "note": "0x00950b70 -> b.w #0x00cccf40 (FX2 DDX hook)"
+  }
+ ],
+ "guards": [
+  {
+   "va": "0xcccf30",
+   "len": 16,
+   "bytes": "00000000000000000000000000000000"
+  },
+  {
+   "va": "0xcccfb4",
+   "len": 16,
+   "bytes": "00000000000000000000000000000000"
+  },
+  {
+   "va": "0x950b60",
+   "len": 16,
+   "bytes": "56f8404695f6c2fafff767f841465a46"
+  },
+  {
+   "va": "0x950b74",
+   "len": 16,
+   "bytes": "51f50fb0bde8000ff0bdf0b503af2de9"
+  }
+ ],
+ "steps": {
+  "d16": "libJit_fx2_ddx16.so",
+  "d17": "libJit_fx2_ddx17.so",
+  "e16": "libJit_fx2_ddxc16.so",
+  "e17": "libJit_fx2_ddxc17.so"
+ },
+ "verify": {
+  "ok": true,
+  "cases": 21
+ }
+}

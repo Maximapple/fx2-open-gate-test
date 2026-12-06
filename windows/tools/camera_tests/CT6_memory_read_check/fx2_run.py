@@ -184,7 +184,7 @@ WRITE_STEPS = {
 def step_level(key):
     """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
     dump, rdD) keeps its old reading, everything after the first letter. Keys of the 6.9K state have two letters because the single letters are all taken."""
-    m = re.fullmatch(r"[A-Z]+(\d+)", key)
+    m = re.fullmatch(r"[A-Za-z]+(\d+)", key)
     return m.group(1) if m else key[1:]
 
 
@@ -203,8 +203,15 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+WRITE_STEPS.update({
+    # d16 / d17 / e16 / e17: open-gate dead/hot-pixel BASE (0x8000) DDX lookup fix in cpapp-b.bin (ddxbase_fx2_v1; OFFLINE-EMULATED ONLY — NOT YET RUN ON PHYSICAL HARDWARE)
+    "d16": ("libJit_fx2_ddx16.so", "7357d5d2ca5f0984c11d0dee5d0252869a18c236a8394bcabab6eb29f9e30bb3", "apply ddxbase_fx2_v1 step 1 (cave: 29 dead-zero words at 0x00cccf40..0x00cccfb4 < 0xccd000; OFFLINE-EMULATED ONLY)"),
+    "d17": ("libJit_fx2_ddx17.so", "87edcd33972b7b30df5293c9cf1594427d9e6a809f88a70edd05075234144e76", "put back ddxbase_fx2_v1 step 2 (zero 29 cave words at 0x00cccf40..0x00cccfb4)"),
+    "e16": ("libJit_fx2_ddxc16.so", "daae067b28076612a31bc617b5bc4dba74fba5d5116041b5a7200e0019290eb6", "apply ddxbase_fx2_v1 step 2 (1 single atomic commit word at 0x00950b70; OFFLINE-EMULATED ONLY)"),
+    "e17": ("libJit_fx2_ddxc17.so", "f5567aeadfa9b06521a55e5eb1b20a2ef3a211c25e702efc8b615ea814a6951f", "put back ddxbase_fx2_v1 step 1 (1 single atomic commit word at 0x00950b70 back to stock)"),
+})
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "d": 5100, "e": 5200}[k[0]] + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
