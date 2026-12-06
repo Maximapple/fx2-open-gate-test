@@ -378,6 +378,48 @@
     "cardspeed-putback"
    ],
    "text": "Put back card-speed check (F20, cardspeed_off_fx2_v1) in reverse order."
+  },
+  {
+   "name": "Check 3:2 HDMI (HM43)",
+   "args": [
+    "hdmi32-check"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Read-only check of hdmi32_fx2_v1 (HM43). Writes nothing."
+  },
+  {
+   "name": "Clean 3:2 HDMI (HM43 + HM44)",
+   "args": [
+    "hdmi32"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). 3:2 pillarboxed HDMI (1620x1080 / 3240x2160) and uncropped 3:2 anamorphic HDMI de-squeeze in cpapp RAM (HM43 + HM44). Disjoint from S16."
+  },
+  {
+   "name": "Put back 3:2 HDMI (HM45)",
+   "args": [
+    "hdmi32-putback"
+   ],
+   "text": "Put back clean 3:2 HDMI (HM45, hdmi32_fx2_v1)."
+  },
+  {
+   "name": "Check 3:2 HDMI Cinema OSD (HM46)",
+   "args": [
+    "hdmi32-pro-check"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Read-only check of hdmi32_pro_fx2_v1 (HM46). Writes nothing."
+  },
+  {
+   "name": "3:2 HDMI Cinema OSD (HM46 + HM47)",
+   "args": [
+    "hdmi32-pro"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Preserve 3:2 HDMI framing for Cinema OSD / VDF and chunk 0x17 in cpapp RAM (HM46 + HM47). Cold boot restores stock."
+  },
+  {
+   "name": "Put back 3:2 HDMI Cinema OSD (HM48)",
+   "args": [
+    "hdmi32-pro-putback"
+   ],
+   "text": "Put back HDMI Cinema OSD preservation (HM48, hdmi32_pro_fx2_v1)."
   }
  ],
  "choices": [
@@ -474,13 +516,31 @@
    ],
    "default": false,
    "text": "Append F18 + F19 (cardspeed_off_fx2_v1, full card-speed check off in libmpr.so); with putback: F20 first. Disjoint from cardspeed400. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
+  },
+  {
+   "name": "Clean 3:2 HDMI (HM43/HM44/HM45)",
+   "args": [
+    "--hdmi32"
+   ],
+   "default": false,
+   "text": "Append HM43 + HM44 (hdmi32_fx2_v1, 3:2 pillarboxed HDMI + uncropped HDMI de-squeeze); with putback: HM45 first. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
+  },
+  {
+   "name": "HDMI Cinema OSD 3:2 (HM46/HM47/HM48)",
+   "args": [
+    "--hdmi32-pro"
+   ],
+   "default": false,
+   "text": "Append HM46 + HM47 (hdmi32_pro_fx2_v1, Cinema OSD & chunk 0x17 3:2 preservation); with putback: HM48 first. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
   "--hbr",
-  "--cardspeed"
+  "--cardspeed",
+  "--hdmi32",
+  "--hdmi32-pro"
  ],
  "modes": [
   {

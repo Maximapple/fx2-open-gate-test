@@ -169,8 +169,16 @@ STEPS["putback-hbr"] = ("E20",)
 STEPS["cardspeed-check"] = ("F18",)
 STEPS["cardspeed"] = ("F18", "F19")
 STEPS["cardspeed-putback"] = ("F20",)
+# Clean 3:2 HDMI & Cinema OSD (hdmi32_fx2_v1, hdmi32_pro_fx2_v1); OFFLINE-EMULATED ONLY
+STEPS["hdmi32-check"] = ("HM43",)
+STEPS["hdmi32"] = ("HM43", "HM44")
+STEPS["hdmi32-putback"] = ("HM45",)
+STEPS["hdmi32-pro-check"] = ("HM46",)
+STEPS["hdmi32-pro"] = ("HM46", "HM47")
+STEPS["hdmi32-pro-putback"] = ("HM48",)
 HBR_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "squeeze", "test4", "test7", "putback-hold")
 CARDSPEED_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "og57", "putback-57", "og57si", "putback-57si", "og69", "putback-69", "squeeze", "test4", "test7", "putback-hold") + tuple(BEYOND) + tuple("putback-" + f[2:] for f in BEYOND)
+HDMI32_FORMS = CARDSPEED_FORMS + ("screen", "screen-putback")
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -444,8 +452,8 @@ def step_outcome():
 
 def plan_for(steps, applying):
     """The steps of one session: an apply, screen or test starts with the read-only check, the READY gate in the same connection.
-    Steps starting with their own read-only check (e.g. F18) skip the generic check so they can run on top of an applied open-gate state."""
-    return (("check",) if applying and steps[0] not in ("F18",) else ()) + tuple(steps)
+    Steps starting with their own read-only check (e.g. F18, HM43, HM46) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] not in ("F18", "HM43", "HM46") else ()) + tuple(steps)
 
 
 def engine(name="one_session"):
@@ -611,6 +619,8 @@ def main():
                                                           "back first (s25E, rdE). Goes with " + ", ".join(HEVC25_FORMS[:6]) + " and the put backs (hevc25p.md)")
     ap.add_argument("--hbr", action="store_true", help="add higher bitrates (hbr_fx2_v1, E19 apply / E20 putback): 200/300 Mbps for 40 4K Long-GOP profiles (OFFLINE-EMULATED ONLY)")
     ap.add_argument("--cardspeed", action="store_true", help="append full card-speed check off (cardspeed_off_fx2_v1, F18 + F19; putback: F20 first) in libmpr.so (OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--hdmi32", action="store_true", help="append clean 3:2 HDMI & uncropped de-squeeze (hdmi32_fx2_v1, HM43 + HM44; putback: HM45 first; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--hdmi32-pro", action="store_true", help="append HDMI Cinema OSD & chunk 0x17 3:2 preservation (hdmi32_pro_fx2_v1, HM46 + HM47; putback: HM48 first; OFFLINE-EMULATED ONLY)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -703,7 +713,17 @@ def main():
         if a.what not in CARDSPEED_FORMS:
             raise SystemExit("--cardspeed goes with %s. Nothing was sent." % ", ".join(CARDSPEED_FORMS))
         steps = ("F20",) + steps if a.what.startswith("putback") else steps + ("F18", "F19")
-    applying = a.what in ("apply", "screen", "hbr", "cardspeed") + TESTS
+    if a.hdmi32:
+        if a.what not in HDMI32_FORMS:
+            raise SystemExit("--hdmi32 goes with %s. Nothing was sent." % ", ".join(HDMI32_FORMS))
+        is_pb = a.what.startswith("putback") or a.what == "screen-putback"
+        steps = ("HM45",) + steps if is_pb else steps + ("HM43", "HM44")
+    if a.hdmi32_pro:
+        if a.what not in HDMI32_FORMS:
+            raise SystemExit("--hdmi32-pro goes with %s. Nothing was sent." % ", ".join(HDMI32_FORMS))
+        is_pb = a.what.startswith("putback") or a.what == "screen-putback"
+        steps = ("HM48",) + steps if is_pb else steps + ("HM46", "HM47")
+    applying = a.what in ("apply", "screen", "hbr", "cardspeed", "hdmi32", "hdmi32-pro") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -725,7 +745,7 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY (or leave out --replug: "
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This %s." % ("is READ-ONLY (zero memory writes)" if a.what == "cardspeed-check" else "WRITES into the running camera's memory (not its firmware, not its settings)"))
+    say("This %s." % ("is READ-ONLY (zero memory writes)" if a.what in ("cardspeed-check", "hdmi32-check", "hdmi32-pro-check") else "WRITES into the running camera's memory (not its firmware, not its settings)"))
     if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")
@@ -777,6 +797,12 @@ def main():
             say("  READ-ONLY: checks libmpr.so's ELF header, 636-byte guard range and both sites; writes nothing.")
         else:
             say("  Risk: if a card cannot keep up, recording stops and the clip can be lost. Cold boot (battery out 10s) or cardspeed-putback restores stock.")
+    elif a.what in ("hdmi32-check", "hdmi32", "hdmi32-putback", "hdmi32-pro-check", "hdmi32-pro", "hdmi32-pro-putback"):
+        say("HDMI 3:2 / CINEMA OSD (%s): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01), volatile cpapp RAM only." % " + ".join(steps))
+        if a.what.endswith("-check"):
+            say("  READ-ONLY: verifies every guard and site in cpapp-b.bin; writes nothing.")
+        else:
+            say("  Cold boot (battery out 10s) or putback restores stock.")
     elif applying:
         say("On the FX2 this state CRASHES on MOVIE entry (2026-11-25 and 2026-11-26: a forced exception and a restart to stock). The first failing")
         say("  step is L16 after L5. Use open_gate_squeezed (works) or the fourth kit's open_gate_3840x2560_test instead.")

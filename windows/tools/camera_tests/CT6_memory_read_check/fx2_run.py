@@ -187,6 +187,13 @@ WRITE_STEPS = {
     "F18": ("libJit_fx2_F18.so", "8a82b9d6f4978795bf0c465ffb30299d99061e1a9d67a17ac07c585be1c14aad", "check (read-only) cardspeed_off_fx2_v1: libmpr.so ELF header, 636-byte guard range and both sites, no write"),
     "F19": ("libJit_fx2_F19.so", "b3075865b478156b17686f5e385c8035ded66010825d430fbb3189f804785a48", "apply cardspeed_off_fx2_v1 (full card-speed check off in libmpr.so; OFFLINE-EMULATED ONLY)"),
     "F20": ("libJit_fx2_F20.so", "492bc05a749cbcc7093e27e39f0e4703a9bbb0f888cfefe81046dab44ca28c24", "put back cardspeed_off_fx2_v1"),
+    # Clean 3:2 HDMI & Cinema OSD (hdmi32_fx2_v1, hdmi32_pro_fx2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)
+    "HM43": ("libJit_fx2_HM43.so", "6a0a977a99ced20dcec1cff2e45628047cb1409aba248d8837b940f02a2e7dde", "check (read-only) hdmi32_fx2_v1: 31 sites and 15 guards in cpapp-b.bin, no write"),
+    "HM44": ("libJit_fx2_HM44.so", "701f6eace9d698c72b02d0fcd1fe28f6a70c0014dbc2d1b3a587a491ab6aadc0", "apply hdmi32_fx2_v1 (clean 3:2 pillarboxed HDMI + uncropped 3:2 HDMI de-squeeze; OFFLINE-EMULATED ONLY)"),
+    "HM45": ("libJit_fx2_HM45.so", "c8d64d5f0c86da06380ccece90c6c78531f7d28dfa354f0a5f3dda748e7859f0", "put back hdmi32_fx2_v1"),
+    "HM46": ("libJit_fx2_HM46.so", "b6a9aaa34e4cb0690a99ec273f2f0b303f18fae1e97547e8dce5f4a7cddee21d", "check (read-only) hdmi32_pro_fx2_v1: 63 sites and 8 guards in cpapp-b.bin, no write"),
+    "HM47": ("libJit_fx2_HM47.so", "c4d9a4ff442694eeeba57ce8059acb908aa4d2114fb51c3932331ebe3c0194e2", "apply hdmi32_pro_fx2_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation; OFFLINE-EMULATED ONLY)"),
+    "HM48": ("libJit_fx2_HM48.so", "c6b14e2ba6a6935b3f20dd5bce63fe09f8f4377b1b6f4d2c896c7f4b9f73ef83", "put back hdmi32_pro_fx2_v1"),
 }
 def step_level(key):
     """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
@@ -210,8 +217,22 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+PREFIX_BASES = {
+    "L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100,
+    "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900,
+    "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "HM": 3200,
+    "R": 4100, "O": 4200, "C": 4300,
+}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)(\d+)", key)
+    p = m.group(1) if m else key[0]
+    return p if p in PREFIX_BASES else p[0]
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
@@ -225,7 +246,7 @@ APP_CODE_STEPS = {
 }
 PINS.update(APP_CODE_STEPS)
 LEVELS.update({k: 195 + i for i, k in enumerate(APP_CODE_STEPS)})
-READ_ONLY_STEPS = ("F18",)
+READ_ONLY_STEPS = ("F18", "HM43", "HM46")
 WHICH = "check"
 FULL_HEIGHT_COLUMN = 5          # the register-matrix column of the full-height read-out (ogsq_fx2_v1's S0: mode 0x8c0 column 6 -> 5, as on the A7 IV)
 
