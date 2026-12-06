@@ -163,6 +163,9 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
+STEPS["hbr"] = ("E19",)
+STEPS["putback-hbr"] = ("E20",)
+HBR_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "squeeze", "test4", "test7", "putback-hold")
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -600,6 +603,7 @@ def main():
     ap.add_argument("--hevc25", action="store_true", help="PAL only: two more steps (rdD, s25D) that change two instructions of the camera application's code so "
                                                           "that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC; with a put back form: their put "
                                                           "back first (s25E, rdE). Goes with " + ", ".join(HEVC25_FORMS[:6]) + " and the put backs (hevc25p.md)")
+    ap.add_argument("--hbr", action="store_true", help="add higher bitrates (hbr_fx2_v1, E19 apply / E20 putback): 200/300 Mbps for 40 4K Long-GOP profiles (OFFLINE-EMULATED ONLY)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -684,7 +688,11 @@ def main():
             raise SystemExit("--dsq-menu goes with a form that has the screen step S16 (apply, screen, squeeze, og2560, og57, og2560si, og57si) or "
                              "its put back S17 (putback, screen-putback, putback-2560, putback-57 and the S-I put backs), not with --no-screen: the "
                              "menu drives the preview lines S16 sets up. Nothing was sent.")
-    applying = a.what in ("apply", "screen") + TESTS
+    if a.hbr:
+        if a.what not in HBR_FORMS:
+            raise SystemExit("--hbr goes with %s. Nothing was sent." % ", ".join(HBR_FORMS))
+        steps = ("E20",) + steps if a.what.startswith("putback") else steps + ("E19",)
+    applying = a.what in ("apply", "screen", "hbr") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -749,6 +757,9 @@ def main():
         say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
         if a.what == "squeeze":
             say("  (squeeze works on FX2s, NTSC with L5 and PAL with Q5, GitHub issues 1 and 5.)")
+    elif a.what in ("hbr", "putback-hbr"):
+        say("Higher bitrates (%s, hbr_fx2_v1): 200/300 Mbps across all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p) in av-cam.bin; OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)." % " + ".join(steps))
+        say("  Cold boot (battery out 10s) restores stock.")
     elif applying:
         say("On the FX2 this state CRASHES on MOVIE entry (2026-11-25 and 2026-11-26: a forced exception and a restart to stock). The first failing")
         say("  step is L16 after L5. Use open_gate_squeezed (works) or the fourth kit's open_gate_3840x2560_test instead.")
@@ -828,6 +839,10 @@ def main():
             say("  and whether the focus and tracking frames sit on the subject.")
     if DSQ_MENU_PUTBACK in steps:
         say("The De-Squeeze menu is put back: Sony's De-Squeeze Display item (Off, 1.3x, 2.0x) is back. A custom key set to it does nothing now.")
+    if "E19" in steps:
+        say("Higher bitrates (E19, hbr_fx2_v1) applied: 200/300 Mbps for 40 4K Long-GOP profiles (OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)). Cold boot restores stock.")
+    elif "E20" in steps:
+        say("Higher bitrates (E20, hbr_fx2_v1) put back: stock bitrates and levels restored.")
     if a.what in TESTS:
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on MOVIE (after a restart too)." % MOVIE)

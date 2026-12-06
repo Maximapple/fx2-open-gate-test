@@ -1,0 +1,8 @@
+=== Emulation of og_highbitrate_fx2_v1 (hbr_fx2_v1: libJit_fx2_E19.so / libJit_fx2_E20.so) ===
+OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01), volatile RAM only.
+PASS A1 profile check: 40 4K Long-GOP profiles (23.98p, 25p, 29.97p; 16x 300M/L6.1 + 24x 200M/L6.0), 160 av-cam.bin data sites (0 code sites), K19 crosscheck 60/60 identical
+PASS B1 (stock): E19 apply (160 sites, 0 libmpr writes), E19 re-apply no-op, E20 putback bit-exact, E20 re-putback no-op
+PASS B1 (with L19 applied): E19 apply (160 sites, 0 libmpr writes), E19 re-apply no-op, E20 putback bit-exact, E20 re-putback no-op
+PASS B2 refusals: K19 (5760x3840) conflict + guard/site 1-bit flips refused with 0 writes
+PASS B3 av-cam pread64 checks: pass-1 mismatch refused (0 writes) + post-write readback mismatch rolled back bit-exact (apply & putback)
+ALL PASS

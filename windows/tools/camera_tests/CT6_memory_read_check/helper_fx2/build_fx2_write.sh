@@ -93,6 +93,10 @@ for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfilesih2560p1_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_O$L.so"
 done
 for N in R19 R20 O19 O20; do echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (HEVC S-I)"; done
+# Higher bitrates (hbr_fx2_v1, E19/E20): 200/300 Mbps across all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p); OFFLINE-EMULATED ONLY
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_hbr_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_E$L.so"
+done
 # Pull request 18 of the public repo (a contributor's, merged 2026-11-29): open gate beyond 5.7K on PAL (../og_beyond57k/README.md). One letter per
 # size: V 5760x4224, X 6144x3968, Z 6144x4096, T 6528x4224, D 6528x4288; 5/6 sensor side (mode 0x880), 16/17 output words, 19/20 encoder side.
 # The headers are the contributor's (og_beyond57k/make_og_headers.py). The pinned libraries were built from the readcheck.c of the repo's commit

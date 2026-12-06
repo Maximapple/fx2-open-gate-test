@@ -180,6 +180,9 @@ WRITE_STEPS = {
     # same two words as A16 (one or the other). Display only. E17 puts back S16's 1.95:1.
     "E16": ("libJit_fx2_E16.so", "2358983cf12c11b6d3d25a06bc0f4e926a550453a05abdc2d6b15937b9ca18dc", "De-Squeeze Display 1.3x entry shows 3:2 (1.5:1), the true open-gate shape in the viewfinder (dsq32_fx2_v1, on top of S16)"),
     "E17": ("libJit_fx2_E17.so", "45759dbcb7575166d322a5ac5d7361bd4bc747666baaa105ead402f0ba65c5ee", "put back S16's 1.3x shape (1.95:1) after E16"),
+    # Higher bitrates (hbr_fx2_v1): 200/300 Mbps across all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p); OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)
+    "E19": ("libJit_fx2_E19.so", "7e5f212a0f8955c97da33d02db423456a44b9fa795dca007be8fa363103d8be9", "apply higher bitrates hbr_fx2_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 160 av-cam.bin sites; OFFLINE-EMULATED ONLY)"),
+    "E20": ("libJit_fx2_E20.so", "831cbd068fc88bdd69f6e7ff1bce26efc952185ae548aaafa2015aa2c87c5317", "put back higher bitrates hbr_fx2_v1"),
 }
 def step_level(key):
     """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,

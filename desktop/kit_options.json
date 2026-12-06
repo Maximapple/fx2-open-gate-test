@@ -343,6 +343,20 @@
     "--si-hevc"
    ],
    "text": "Put back open_gate_5760x3840_si_hevc_test without a cold boot."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps (4K Long-GOP, E19)",
+   "args": [
+    "hbr"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Raise all 40 4K Long-GOP profiles (XAVC HS 4K and XAVC S 4K at 23.98p, 25p, 29.97p) to 300 Mbps (high tier) and 200 Mbps (mid/low tier) in volatile av-cam.bin RAM (E19, hbr_fx2_v1). Refuses 5.7K+ states cleanly. Cold boot restores stock."
+  },
+  {
+   "name": "Put back higher bitrates (E20)",
+   "args": [
+    "putback-hbr"
+   ],
+   "text": "Put back higher bitrates (E20, hbr_fx2_v1) to stock bitrates and levels."
   }
  ],
  "choices": [
@@ -423,11 +437,20 @@
    ],
    "default": false,
    "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved check must say READY). Off: the read-only check and every step in ONE connection, as fx2_batch.py sends them."
+  },
+  {
+   "name": "Higher bitrates 200/300 Mbps (E19/E20)",
+   "args": [
+    "--hbr"
+   ],
+   "default": false,
+   "text": "With 4K states (og2560, og2560si, squeeze, apply): add E19 (hbr_fx2_v1, 200/300 Mbps 4K Long-GOP); with putback: E20 first. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
   }
  ],
  "extra": [
   "--no-screen",
-  "--no-meta"
+  "--no-meta",
+  "--hbr"
  ],
  "modes": [
   {
