@@ -1,0 +1,128 @@
+{
+ "design": "cardspeed_off_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2, firmware 1.01",
+ "title": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical ILME-FX2 (1.01). Card-speed check of movie recording removed: RateCheck::GetMediaTransferRateInh (libmpr.so) never sets a 'card too slow' bit (Class 10, V30, V60, V90, CFexpress VPG200/VPG400); a setting missing from Sony's tables is still refused (0x400). Volatile RAM only; strictly disjoint from Wave 1 cardspeed400_fx2_v1.",
+ "generated_by": "build_cardspeed_fx2.py",
+ "artifact_sha256": {
+  "libmpr.so": "c749bfaf0bf66421509870458c26ba89599083bdc08f2d6d36c2e8cb30ef2950"
+ },
+ "function": {
+  "va": "0x1056c4",
+  "size": 604,
+  "file_off": "0x1056c4"
+ },
+ "compare_helper": "0x1056a4",
+ "sites": [
+  {
+   "va": "0x105804",
+   "file_off": "0x105804",
+   "len": 4,
+   "stock": "600200b9",
+   "new": "1f2003d5",
+   "label": "str w0, [x19] after mov w0, #0x800 / 0x1000 -> nop"
+  },
+  {
+   "va": "0x1058a4",
+   "file_off": "0x1058a4",
+   "len": 4,
+   "stock": "600200b9",
+   "new": "1f2003d5",
+   "label": "str w0, [x19] after mov w0, #0x2000 / 0x4000 / 0x8000 -> nop"
+  }
+ ],
+ "guard": {
+  "va": "0x1056a4",
+  "file_off": "0x1056a4",
+  "len": 636,
+  "stock": "5f1c0072800000541f00016be0279f1ac0035fd61f00016be0879f1ac0035fd6ff030ad1001c005304040151fd7bbca9841c00539f640071fd030091f35301a9f55b02a9f71b00f97f0000b989010054008080525f00003974008052600000b9f55b42a9e003142af35341a9f71b40f9fd7bc4a8ff030a91c0035fd6f50301aaa1e30891f30303aaf60302aac8e0fd97f403002ac000003400808052df02003974018052600200b9eeffff17a03e40b9a3030191023b80d2e10315aa1f040071e00303aaa103005411d7fd97fcd9fd97f503002a40008052b783089101028052a093083980628452b52f02b9b5060051a043047920008052bf970839a0470479a09f42b9bf9b0839a02b02b9e00317aabf9f083910fdff97bf160071680a0054400e00f000f0019100487538610000102088208b00001fd6f5d6fd9718e1fd97e4ffff17a19f42b902008052000a8052acffff971f1c00726100005400008152600200b920008052c00200392000805201038052bf970839a093083980628452bf9b0839a0430479e0018052bf9f0839a0470479c0024039b42b02b9a02f02b9600240b9bf3702b9a03302b9e00317aae9fcff97abffff17a19f42b922008052000f80528fffff971f1c0072c1fcff5400008252e3ffff17a19f42b9220080520032805287ffff97a14345793f100071e1179f1a1f00016a6100005400008452600200b9df020039d9ffff17a19f42b922008052004b80527affff97a14345793f100071e1179f1a1f00016ac1feff5400008852f3ffff17a19f42b922008052c0a880526fffff971f1c0072c1fdff5400009052ebffff172200805280518152a19f42b9f8ffff1700808052df02003974008052600200b9bdffff17",
+  "about": "the compare helper and the whole check, as in the file; the sites inside it are compared separately"
+ },
+ "elf_header": {
+  "stock": "7f454c460201010300000000000000000300b700010000004035080000000000400000000000000040d135000000000000000000400038000500400019001800"
+ },
+ "verify": {
+  "ok": true,
+  "method": "the file's own code run in Unicorn from all six compare chains at rates around every threshold plus missing-from-tables 0x400 path, stock and patched",
+  "cases": 30,
+  "rows": [
+   [
+    "class10 (0x50)",
+    79,
+    "0x800",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    80,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    81,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    1,
+    "0x800",
+    "0x0"
+   ],
+   [
+    "class10 (0x50)",
+    65535,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    119,
+    "0x1000",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    120,
+    "0x1000",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    121,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    1,
+    "0x1000",
+    "0x0"
+   ],
+   [
+    "V30 (0x78)",
+    65535,
+    "0x0",
+    "0x0"
+   ],
+   [
+    "V60 (0x190)",
+    399,
+    "0x2000",
+    "0x0"
+   ],
+   [
+    "V60 (0x190)",
+    400,
+    "0x2000",
+    "0x0"
+   ]
+  ],
+  "on_camera": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical ILME-FX2 (1.01)"
+ },
+ "while_applied": [
+  "a card of any speed is accepted for every setting in Sony's tables: the camera no longer says the card is too slow (the movie may then stop when the card cannot keep up)",
+  "a setting missing from Sony's tables is still refused (0x400)"
+ ]
+}

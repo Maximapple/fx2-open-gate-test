@@ -1,0 +1,31 @@
+PASS  check (18) on stock: READY, no write, only whitelisted syscalls
+PASS  check opens /proc/self/mem read-only
+PASS  apply (19) on stock: DONE
+PASS  apply opens /proc/self/mem read-write
+PASS  apply makes exactly 2 writes of 4 bytes, to the design's sites, in order, with NOP
+PASS  after apply every written page equals the file with exactly the two sites NOPed
+PASS  end-to-end semantic check on post-apply memory: all 6 chains never inhibit, 0x400 preserved
+PASS  check on the applied state: APPLIED
+PASS  apply again: NOTHING TO DO
+PASS  put back (20): DONE, the sites in reverse order
+PASS  after put back every written page equals the file
+PASS  end-to-end semantic check on post-putback memory: stock behavior restored
+PASS  put back again: NOTHING TO DO
+PASS  mutual refusal against Wave 1 cardspeed400 (0x105884 altered): F18 NOT READY, F19/F20 write nothing
+PASS  apply and put back refuse when any ONE byte of the 636-byte guard range or 64-byte ELF header differs (1384 runs): nothing written []
+PASS  site 0 (0x105804) holding another instruction: apply and put back write nothing
+PASS  site 1 (0x1058a4) holding another instruction: apply and put back write nothing
+PASS  write failure / cut short / unseen write (each write, 3 ways, apply and put back) ends NOT DONE with rollback
+PASS  check with only site 0 applied: NOT READY (mixed), no write
+PASS  apply completes a state with only site 0 applied
+PASS  put back returns a state with only site 0 applied
+PASS  check with only site 1 applied: NOT READY (mixed), no write
+PASS  apply completes a state with only site 1 applied
+PASS  put back returns a state with only site 1 applied
+PASS  /proc/self/mem cannot be opened: nothing written
+PASS  libmpr.so not in /proc/self/maps: nothing written
+PASS  libmpr.so text in non-executable mapping: nothing written
+PASS  libmpr.so text mapped from another file offset: nothing written
+PASS  result file already exists: library does nothing at all
+cardspeed_off_fx2_v1: 29 checks, 0 failed
+cardspeed_off_fx2_v1: all 29 checks passed

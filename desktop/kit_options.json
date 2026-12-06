@@ -357,6 +357,27 @@
     "putback-hbr"
    ],
    "text": "Put back higher bitrates (E20, hbr_fx2_v1) to stock bitrates and levels."
+  },
+  {
+   "name": "Check card-speed check (F18)",
+   "args": [
+    "cardspeed-check"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Read-only check of libmpr.so ELF header, 636-byte guard range, and both cardspeed_off_fx2_v1 sites (F18). Writes nothing."
+  },
+  {
+   "name": "Card-speed check off (F18 + F19)",
+   "args": [
+    "cardspeed"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01). Disable all movie card-speed inhibits in libmpr.so RAM (F18 + F19, cardspeed_off_fx2_v1) while keeping missing-from-tables 0x400 refusal. Cold boot or cardspeed-putback restores stock."
+  },
+  {
+   "name": "Put back card-speed check (F20)",
+   "args": [
+    "cardspeed-putback"
+   ],
+   "text": "Put back card-speed check (F20, cardspeed_off_fx2_v1) in reverse order."
   }
  ],
  "choices": [
@@ -445,12 +466,21 @@
    ],
    "default": false,
    "text": "With 4K states (og2560, og2560si, squeeze, apply): add E19 (hbr_fx2_v1, 200/300 Mbps 4K Long-GOP); with putback: E20 first. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
+  },
+  {
+   "name": "Disable card-speed check (F18/F19/F20)",
+   "args": [
+    "--cardspeed"
+   ],
+   "default": false,
+   "text": "Append F18 + F19 (cardspeed_off_fx2_v1, full card-speed check off in libmpr.so); with putback: F20 first. Disjoint from cardspeed400. OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)."
   }
  ],
  "extra": [
   "--no-screen",
   "--no-meta",
-  "--hbr"
+  "--hbr",
+  "--cardspeed"
  ],
  "modes": [
   {

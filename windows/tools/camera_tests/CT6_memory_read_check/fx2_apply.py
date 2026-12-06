@@ -165,7 +165,12 @@ STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
 STEPS["hbr"] = ("E19",)
 STEPS["putback-hbr"] = ("E20",)
+# Full card-speed check off (cardspeed_off_fx2_v1): libmpr.so RateCheck::GetMediaTransferRateInh 2 NOPs (F18 check, F19 apply, F20 putback); OFFLINE-EMULATED ONLY
+STEPS["cardspeed-check"] = ("F18",)
+STEPS["cardspeed"] = ("F18", "F19")
+STEPS["cardspeed-putback"] = ("F20",)
 HBR_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "squeeze", "test4", "test7", "putback-hold")
+CARDSPEED_FORMS = ("apply", "putback", "og2560", "putback-2560", "og2560si", "putback-2560si", "og57", "putback-57", "og57si", "putback-57si", "og69", "putback-69", "squeeze", "test4", "test7", "putback-hold") + tuple(BEYOND) + tuple("putback-" + f[2:] for f in BEYOND)
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -438,8 +443,9 @@ def step_outcome():
 #   session that was cut off is deleted and the session goes on; on the simulated camera the check answers with fx2_batch.simulated_check().
 
 def plan_for(steps, applying):
-    """The steps of one session: an apply, screen or test starts with the read-only check, the READY gate in the same connection."""
-    return (("check",) if applying else ()) + tuple(steps)
+    """The steps of one session: an apply, screen or test starts with the read-only check, the READY gate in the same connection.
+    Steps starting with their own read-only check (e.g. F18) skip the generic check so they can run on top of an applied open-gate state."""
+    return (("check",) if applying and steps[0] not in ("F18",) else ()) + tuple(steps)
 
 
 def engine(name="one_session"):
@@ -604,6 +610,7 @@ def main():
                                                           "that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC; with a put back form: their put "
                                                           "back first (s25E, rdE). Goes with " + ", ".join(HEVC25_FORMS[:6]) + " and the put backs (hevc25p.md)")
     ap.add_argument("--hbr", action="store_true", help="add higher bitrates (hbr_fx2_v1, E19 apply / E20 putback): 200/300 Mbps for 40 4K Long-GOP profiles (OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--cardspeed", action="store_true", help="append full card-speed check off (cardspeed_off_fx2_v1, F18 + F19; putback: F20 first) in libmpr.so (OFFLINE-EMULATED ONLY)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -692,7 +699,11 @@ def main():
         if a.what not in HBR_FORMS:
             raise SystemExit("--hbr goes with %s. Nothing was sent." % ", ".join(HBR_FORMS))
         steps = ("E20",) + steps if a.what.startswith("putback") else steps + ("E19",)
-    applying = a.what in ("apply", "screen", "hbr") + TESTS
+    if a.cardspeed:
+        if a.what not in CARDSPEED_FORMS:
+            raise SystemExit("--cardspeed goes with %s. Nothing was sent." % ", ".join(CARDSPEED_FORMS))
+        steps = ("F20",) + steps if a.what.startswith("putback") else steps + ("F18", "F19")
+    applying = a.what in ("apply", "screen", "hbr", "cardspeed") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -714,7 +725,7 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY (or leave out --replug: "
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    say("This %s." % ("is READ-ONLY (zero memory writes)" if a.what == "cardspeed-check" else "WRITES into the running camera's memory (not its firmware, not its settings)"))
     if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")
@@ -760,6 +771,12 @@ def main():
     elif a.what in ("hbr", "putback-hbr"):
         say("Higher bitrates (%s, hbr_fx2_v1): 200/300 Mbps across all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p) in av-cam.bin; OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)." % " + ".join(steps))
         say("  Cold boot (battery out 10s) restores stock.")
+    elif a.what in ("cardspeed-check", "cardspeed", "cardspeed-putback"):
+        say("CARD-SPEED CHECK OFF (%s, cardspeed_off_fx2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)." % " + ".join(steps))
+        if a.what == "cardspeed-check":
+            say("  READ-ONLY: checks libmpr.so's ELF header, 636-byte guard range and both sites; writes nothing.")
+        else:
+            say("  Risk: if a card cannot keep up, recording stops and the clip can be lost. Cold boot (battery out 10s) or cardspeed-putback restores stock.")
     elif applying:
         say("On the FX2 this state CRASHES on MOVIE entry (2026-11-25 and 2026-11-26: a forced exception and a restart to stock). The first failing")
         say("  step is L16 after L5. Use open_gate_squeezed (works) or the fourth kit's open_gate_3840x2560_test instead.")

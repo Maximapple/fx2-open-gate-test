@@ -97,6 +97,9 @@ for N in R19 R20 O19 O20; do echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' '
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_hbr_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_E$L.so"
 done
+# Full card-speed check off (cardspeed_off_fx2_v1, F18/F19/F20): built from contrib/fx2/cardspeed/build.sh; OFFLINE-EMULATED ONLY
+bash ../../../contrib/fx2/cardspeed/build.sh "$PY"
+cp ../../../contrib/fx2/cardspeed/libJit_fx2_F18.so ../../../contrib/fx2/cardspeed/libJit_fx2_F19.so ../../../contrib/fx2/cardspeed/libJit_fx2_F20.so "$H/"
 # Pull request 18 of the public repo (a contributor's, merged 2026-11-29): open gate beyond 5.7K on PAL (../og_beyond57k/README.md). One letter per
 # size: V 5760x4224, X 6144x3968, Z 6144x4096, T 6528x4224, D 6528x4288; 5/6 sensor side (mode 0x880), 16/17 output words, 19/20 encoder side.
 # The headers are the contributor's (og_beyond57k/make_og_headers.py). The pinned libraries were built from the readcheck.c of the repo's commit

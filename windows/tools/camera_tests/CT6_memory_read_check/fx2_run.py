@@ -183,6 +183,10 @@ WRITE_STEPS = {
     # Higher bitrates (hbr_fx2_v1): 200/300 Mbps across all 40 4K Long-GOP profiles (23.98p, 25p, 29.97p); OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)
     "E19": ("libJit_fx2_E19.so", "7e5f212a0f8955c97da33d02db423456a44b9fa795dca007be8fa363103d8be9", "apply higher bitrates hbr_fx2_v1 (200/300 Mbps for 40 4K Long-GOP profiles, 160 av-cam.bin sites; OFFLINE-EMULATED ONLY)"),
     "E20": ("libJit_fx2_E20.so", "831cbd068fc88bdd69f6e7ff1bce26efc952185ae548aaafa2015aa2c87c5317", "put back higher bitrates hbr_fx2_v1"),
+    # Full card-speed check off (cardspeed_off_fx2_v1): libmpr.so RateCheck::GetMediaTransferRateInh 2 NOPs (0x105804, 0x1058a4), strictly disjoint from Wave 1 cardspeed400; OFFLINE-EMULATED ONLY
+    "F18": ("libJit_fx2_F18.so", "8a82b9d6f4978795bf0c465ffb30299d99061e1a9d67a17ac07c585be1c14aad", "check (read-only) cardspeed_off_fx2_v1: libmpr.so ELF header, 636-byte guard range and both sites, no write"),
+    "F19": ("libJit_fx2_F19.so", "b3075865b478156b17686f5e385c8035ded66010825d430fbb3189f804785a48", "apply cardspeed_off_fx2_v1 (full card-speed check off in libmpr.so; OFFLINE-EMULATED ONLY)"),
+    "F20": ("libJit_fx2_F20.so", "492bc05a749cbcc7093e27e39f0e4703a9bbb0f888cfefe81046dab44ca28c24", "put back cardspeed_off_fx2_v1"),
 }
 def step_level(key):
     """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
@@ -221,6 +225,7 @@ APP_CODE_STEPS = {
 }
 PINS.update(APP_CODE_STEPS)
 LEVELS.update({k: 195 + i for i, k in enumerate(APP_CODE_STEPS)})
+READ_ONLY_STEPS = ("F18",)
 WHICH = "check"
 FULL_HEIGHT_COLUMN = 5          # the register-matrix column of the full-height read-out (ogsq_fx2_v1's S0: mode 0x8c0 column 6 -> 5, as on the A7 IV)
 
@@ -231,14 +236,19 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
-               "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    if WHICH in READ_ONLY_STEPS:
+        outcome = ("CHECK " + verdict.split("verdict: ", 1)[1].split(":")[0]) if verdict else "UNKNOWN"
+    else:
+        outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+                   "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
+    good = ("CHECK READY", "CHECK APPLIED") if WHICH in READ_ONLY_STEPS else ("DONE", "NOTHING TO DO")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in good,
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():
@@ -542,7 +552,11 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model FX2: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_fx2/emu_fx2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (step_level(WHICH), step_level(WHICH))
+        if WHICH in READ_ONLY_STEPS:
+            lv = step_level(WHICH)
+            text = "readcheck 1 level %s\neuid 0\n== level %s\n== level %s verdict: READY: simulated\n== done, bytes written before this line: 0\n" % (lv, lv, lv)
+        else:
+            text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (step_level(WHICH), step_level(WHICH))
         return text.encode(), "canned"
     try:
         import emu_fx2
