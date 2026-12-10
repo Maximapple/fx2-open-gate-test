@@ -22,14 +22,14 @@
   "hdmi32_pro_fx2_v1"
  ],
  "summary": {
-  "sites": 31,
-  "bytes": 124,
+  "sites": 35,
+  "bytes": 140,
   "guards": 15,
   "cave_range": [
    "0xccc680",
-   "0xccc6a8"
+   "0xccc6c0"
   ],
-  "cave_bytes": 40,
+  "cave_bytes": 64,
   "all_words_4byte_aligned": true,
   "zero_torn_thumb2_halfwords": true
  },
@@ -37,104 +37,134 @@
   {
    "ram_address": "0xccc680",
    "old": "00000000",
-   "new": "29460228",
+   "new": "022808bf",
    "note": "hdmi32_fx2_v1 cave word +0x0"
   },
   {
    "ram_address": "0xccc684",
    "old": "00000000",
-   "new": "08bf0229",
+   "new": "022901d1",
    "note": "hdmi32_fx2_v1 cave word +0x4"
   },
   {
    "ram_address": "0xccc688",
    "old": "00000000",
-   "new": "01d10220",
+   "new": "02207047",
    "note": "hdmi32_fx2_v1 cave word +0x8"
   },
   {
    "ram_address": "0xccc68c",
    "old": "00000000",
-   "new": "70472df5",
+   "new": "2df5049c",
    "note": "hdmi32_fx2_v1 cave word +0xc"
   },
   {
    "ram_address": "0xccc690",
    "old": "00000000",
-   "new": "039cd7f8",
+   "new": "d7f810c0",
    "note": "hdmi32_fx2_v1 cave word +0x10"
   },
   {
    "ram_address": "0xccc694",
    "old": "00000000",
-   "new": "10c0022a",
+   "new": "022a04d1",
    "note": "hdmi32_fx2_v1 cave word +0x14"
   },
   {
    "ram_address": "0xccc698",
    "old": "00000000",
-   "new": "04d1022b",
+   "new": "022b02d1",
    "note": "hdmi32_fx2_v1 cave word +0x18"
   },
   {
    "ram_address": "0xccc69c",
    "old": "00000000",
-   "new": "02d10123",
+   "new": "01230220",
    "note": "hdmi32_fx2_v1 cave word +0x1c"
   },
   {
    "ram_address": "0xccc6a0",
    "old": "00000000",
-   "new": "0220b860",
+   "new": "b8607047",
    "note": "hdmi32_fx2_v1 cave word +0x20"
   },
   {
    "ram_address": "0xccc6a4",
    "old": "00000000",
-   "new": "704700bf",
+   "new": "2946fff7",
    "note": "hdmi32_fx2_v1 cave word +0x24"
+  },
+  {
+   "ram_address": "0xccc6a8",
+   "old": "00000000",
+   "new": "ebff55f6",
+   "note": "hdmi32_fx2_v1 cave word +0x28"
+  },
+  {
+   "ram_address": "0xccc6ac",
+   "old": "00000000",
+   "new": "98b00228",
+   "note": "hdmi32_fx2_v1 cave word +0x2c"
+  },
+  {
+   "ram_address": "0xccc6b0",
+   "old": "00000000",
+   "new": "01d02ef5",
+   "note": "hdmi32_fx2_v1 cave word +0x30"
+  },
+  {
+   "ram_address": "0xccc6b4",
+   "old": "00000000",
+   "new": "97980425",
+   "note": "hdmi32_fx2_v1 cave word +0x34"
+  },
+  {
+   "ram_address": "0xccc6b8",
+   "old": "00000000",
+   "new": "09242ef5",
+   "note": "hdmi32_fx2_v1 cave word +0x38"
+  },
+  {
+   "ram_address": "0xccc6bc",
+   "old": "00000000",
+   "new": "a99800bf",
+   "note": "hdmi32_fx2_v1 cave word +0x3c"
   },
   {
    "ram_address": "0x1fa6dc",
    "old": "fff7dcfb",
-   "new": "d1f2d1df",
+   "new": "d1f2d0df",
    "note": "layout: bl picture_ratio -> pic_ratio_32 @ 0x1fa6dc"
   },
   {
    "ram_address": "0x71fd9c",
    "old": "daf67cf0",
-   "new": "acf171f4",
+   "new": "acf170f4",
    "note": "chunk 0x17 caller: bl picture_ratio -> pic_ratio_32 @ 0x71fd9c"
   },
   {
    "ram_address": "0x7217d8",
    "old": "2946d8f6",
-   "new": "aaf152f7",
-   "note": "output framing: bl picture_ratio -> pic_ratio_7217 @ 0x7217d8"
-  },
-  {
-   "ram_address": "0x7217dc",
-   "old": "5df33969",
-   "new": "396900bf",
-   "note": "output framing: bl picture_ratio -> pic_ratio_7217 @ 0x7217dc"
+   "new": "aaf164b7",
+   "note": "output framing: b.w pic_ratio_7217_tramp (atomic 4B, 0x7217dc untouched) @ 0x7217d8"
   },
   {
    "ram_address": "0x1fa32c",
    "old": "d7f810c0",
-   "new": "d2f2b1d9",
+   "new": "d2f2b0d9",
    "note": "calc_rect 0x1fa328: hook rect_32 for 3:2 pillarbox on 16:9 HDMI @ 0x1fa32c"
-  },
-  {
-   "ram_address": "0x1fa748",
-   "old": "93800525",
-   "new": "93800a25",
-   "note": "hdmi_desqueeze_ratio 1.8x (code 4) 5/12 -> 10/27 @ 0x1fa748"
   },
   {
    "ram_address": "0x1fa74c",
    "old": "0c24dfe8",
    "new": "1b24dfe8",
-   "note": "hdmi_desqueeze_ratio 1.8x (code 4) 5/12 -> 10/27 @ 0x1fa74c"
+   "note": "hdmi_desqueeze_ratio 1.8x (code 4) den 12 -> 27 (before num->10) @ 0x1fa74c"
+  },
+  {
+   "ram_address": "0x1fa748",
+   "old": "93800525",
+   "new": "93800a25",
+   "note": "hdmi_desqueeze_ratio 1.8x (code 4) num 5 -> 10 @ 0x1fa748"
   },
   {
    "ram_address": "0x1fa764",
@@ -149,34 +179,28 @@
    "note": "hdmi_desqueeze_ratio 1.3x (code 1, aspect=1): 45/104 -> 20/39 @ 0x1fa768"
   },
   {
-   "ram_address": "0x1fa780",
-   "old": "072826d8",
-   "new": "04250924",
-   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1fa780"
-  },
-  {
    "ram_address": "0x1fa784",
    "old": "03250824",
-   "new": "072824d8",
-   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB @ 0x1fa784"
-  },
-  {
-   "ram_address": "0x1fa7a0",
-   "old": "28d80f25",
-   "new": "28d82825",
-   "note": "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): 15/44 -> 40/99 @ 0x1fa7a0"
+   "new": "04250924",
+   "note": "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 (tbb cmp/bhi intact) @ 0x1fa784"
   },
   {
    "ram_address": "0x1fa7a4",
    "old": "2c24dfe8",
    "new": "6324dfe8",
-   "note": "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): 15/44 -> 40/99 @ 0x1fa7a4"
+   "note": "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): den 44 -> 99 (before num->40) @ 0x1fa7a4"
+  },
+  {
+   "ram_address": "0x1fa7a0",
+   "old": "28d80f25",
+   "new": "28d82825",
+   "note": "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): num 15 -> 40 @ 0x1fa7a0"
   },
   {
    "ram_address": "0x1fa7e0",
    "old": "022804d0",
-   "new": "022815d0",
-   "note": "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9 (skip 2.0x branch) @ 0x1fa7e0"
+   "new": "d1f2659f",
+   "note": "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9 via hd15_aspect2 @ 0x1fa7e0"
   },
   {
    "ram_address": "0x1fa7ec",
@@ -228,7 +252,7 @@
    "note": "zero guard immediately before hdmi32 cave"
   },
   {
-   "ram_address": "0xccc6a8",
+   "ram_address": "0xccc6c0",
    "bytes": "00000000000000000000000000000000",
    "note": "zero guard immediately after hdmi32 cave"
   },

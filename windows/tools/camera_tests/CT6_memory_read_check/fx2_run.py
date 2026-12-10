@@ -188,12 +188,12 @@ WRITE_STEPS = {
     "F19": ("libJit_fx2_F19.so", "b3075865b478156b17686f5e385c8035ded66010825d430fbb3189f804785a48", "apply cardspeed_off_fx2_v1 (full card-speed check off in libmpr.so; OFFLINE-EMULATED ONLY)"),
     "F20": ("libJit_fx2_F20.so", "492bc05a749cbcc7093e27e39f0e4703a9bbb0f888cfefe81046dab44ca28c24", "put back cardspeed_off_fx2_v1"),
     # Clean 3:2 HDMI & Cinema OSD (hdmi32_fx2_v1, hdmi32_pro_fx2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)
-    "HM43": ("libJit_fx2_HM43.so", "6a0a977a99ced20dcec1cff2e45628047cb1409aba248d8837b940f02a2e7dde", "check (read-only) hdmi32_fx2_v1: 31 sites and 15 guards in cpapp-b.bin, no write"),
-    "HM44": ("libJit_fx2_HM44.so", "701f6eace9d698c72b02d0fcd1fe28f6a70c0014dbc2d1b3a587a491ab6aadc0", "apply hdmi32_fx2_v1 (clean 3:2 pillarboxed HDMI + uncropped 3:2 HDMI de-squeeze; OFFLINE-EMULATED ONLY)"),
-    "HM45": ("libJit_fx2_HM45.so", "c8d64d5f0c86da06380ccece90c6c78531f7d28dfa354f0a5f3dda748e7859f0", "put back hdmi32_fx2_v1"),
-    "HM46": ("libJit_fx2_HM46.so", "b6a9aaa34e4cb0690a99ec273f2f0b303f18fae1e97547e8dce5f4a7cddee21d", "check (read-only) hdmi32_pro_fx2_v1: 63 sites and 8 guards in cpapp-b.bin, no write"),
-    "HM47": ("libJit_fx2_HM47.so", "c4d9a4ff442694eeeba57ce8059acb908aa4d2114fb51c3932331ebe3c0194e2", "apply hdmi32_pro_fx2_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation; OFFLINE-EMULATED ONLY)"),
-    "HM48": ("libJit_fx2_HM48.so", "c6b14e2ba6a6935b3f20dd5bce63fe09f8f4377b1b6f4d2c896c7f4b9f73ef83", "put back hdmi32_pro_fx2_v1"),
+    "HM43": ("libJit_fx2_HM43.so", "68bcf3cf0d4219f38ef9d82fa508e8517c405415d5be7476f94ae2f9294fdb03", "check (read-only) hdmi32_fx2_v1: 35 sites and 15 guards in cpapp-b.bin, no write"),
+    "HM44": ("libJit_fx2_HM44.so", "ccaffb3cc80757c20137775fedf4f74029903b3d43a6e5dfb5befbc69e85edcc", "apply hdmi32_fx2_v1 (clean 3:2 pillarboxed HDMI + uncropped 3:2 HDMI de-squeeze; OFFLINE-EMULATED ONLY)"),
+    "HM45": ("libJit_fx2_HM45.so", "81157e451b15391ec3af2e922c35b26714a014923fd8da0f868337193ba97cba", "put back hdmi32_fx2_v1"),
+    "HM46": ("libJit_fx2_HM46.so", "e2e5e3a23f56abf7eae457ae176a7fdd5cb4507c97ae795570011abd7899cd24", "check (read-only) hdmi32_pro_fx2_v1: 63 sites and 8 guards in cpapp-b.bin, no write"),
+    "HM47": ("libJit_fx2_HM47.so", "d0358415f0754cfe84f56e84f5826498f82a3b5e9f6f39205a6720f24ab5e1ea", "apply hdmi32_pro_fx2_v1 (HDMI Cinema OSD / VDF & chunk 0x17 3:2 OSD preservation; OFFLINE-EMULATED ONLY)"),
+    "HM48": ("libJit_fx2_HM48.so", "1cdec8698c94cf48b8903021582d62fbea06c6d2d356a0b8fa402d5e385259a3", "put back hdmi32_pro_fx2_v1"),
     # De-Squeeze AF / RemoteSend / Tracking Box Fix (desqueeze_af_fx2_v1): OFFLINE-EMULATED ONLY — not yet tested on physical ILME-FX2 (1.01)
     "DA43": ("libJit_fx2_DA43.so", "27aa47aef5236748255993d2532cc08e9b2bb95918222ae98f0990fc00a51426", "check (read-only) desqueeze_af_fx2_v1: 117 sites and 10 guards in cpapp-b.bin, no write"),
     "DA44": ("libJit_fx2_DA44.so", "39ac72d981d0913c91b265553bde547aa608869405e0a022cbf0f120ebdef982", "apply desqueeze_af_fx2_v1 (AF / RemoteSend / Tracking frame fix for de-squeeze + 3:2 HDMI; OFFLINE-EMULATED ONLY)"),

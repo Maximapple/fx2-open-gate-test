@@ -181,11 +181,6 @@ def build_hdmi32_fx2_v1(img: bytes, zig_cc):
 .fpu vfpv3-d16
 .text
 
-.global pic_ratio_7217
-.thumb_func
-pic_ratio_7217:
-    mov r1, r5
-
 .global pic_ratio_32
 .thumb_func
 pic_ratio_32:
@@ -211,9 +206,37 @@ rect_32:
     str r0, [r7, #8]
 2:
     bx lr
+
+.global pic_ratio_7217_tramp
+.thumb_func
+pic_ratio_7217_tramp:
+    mov r1, r5
+    bl pic_ratio_32
+    b.w ret_7217de
+
+.global hd15_aspect2
+.thumb_func
+hd15_aspect2:
+    cmp r0, #2
+    beq 3f
+    b.w ret_hd15_else
+3:
+    movs r5, #4
+    movs r4, #9
+    b.w ret_hd_apply
 .balign 4
 """
-    cave_h32, syms_h32 = assemble_thumb2(zig_cc, asm_h32, cave_addr, {"fn_picture_ratio": 0x1F9E98 + 1})
+    cave_h32, syms_h32 = assemble_thumb2(
+        zig_cc,
+        asm_h32,
+        cave_addr,
+        {
+            "fn_picture_ratio": 0x1F9E98 + 1,
+            "ret_7217de": 0x7217DE + 1,
+            "ret_hd15_else": 0x1FA7E4 + 1,
+            "ret_hd_apply": 0x1FA810 + 1,
+        },
+    )
     assert len(cave_h32) % 4 == 0
     assert cave_addr + len(cave_h32) <= H32_CAVE_WINDOW[1], f"h32 cave overflow: {len(cave_h32)}"
     assert rd(H32_PRE_GUARD, 16 + len(cave_h32) + 16) == b"\x00" * (16 + len(cave_h32) + 16), "h32 cave not dead zeros"
@@ -227,10 +250,11 @@ rect_32:
     assert_disasm_full(stock_call_ch17, 0x71FD9C, ["bl #0x1f9e98"])
     new_call_ch17 = encode_thumb2_bl(0x71FD9C, syms_h32["pic_ratio_32"] & ~1)
 
-    stock_call_7217 = rd(0x7217D8, 8)
-    assert_disasm_full(stock_call_7217, 0x7217D8, ["mov r1, r5", "bl #0x1f9e98", "ldr r1, [r7, #0x10]"])
-    new_call_7217 = encode_thumb2_bl(0x7217D8, syms_h32["pic_ratio_7217"] & ~1) + stock_call_7217[6:8] + b"\x00\xbf"
-    assert_disasm_full(new_call_7217, 0x7217D8, [f"bl #{syms_h32['pic_ratio_7217'] & ~1:#x}", "ldr r1, [r7, #0x10]", "nop"])
+    # Atomic 4B b.w at 0x7217d8 leaves 0x7217dc (second half of stock bl + ldr r1,[r7,#0x10]) untouched!
+    assert_disasm_full(rd(0x7217D8, 8), 0x7217D8, ["mov r1, r5", "bl #0x1f9e98", "ldr r1, [r7, #0x10]"])
+    stock_call_7217 = rd(0x7217D8, 4)
+    new_call_7217 = encode_thumb2_b_w(0x7217D8, syms_h32["pic_ratio_7217_tramp"] & ~1)
+    assert_disasm_full(new_call_7217, 0x7217D8, [f"b.w #{syms_h32['pic_ratio_7217_tramp'] & ~1:#x}"])
 
     stock_rect32 = rd(0x1FA32C, 4)
     assert_disasm_full(stock_rect32, 0x1FA32C, ["ldr.w ip, [r7, #0x10]"])
@@ -238,6 +262,7 @@ rect_32:
 
     # 2. hdmi_desqueeze_ratio (0x1fa728) — untouched by S16 & U37:
     #    code=4 (1.8x): 0x1fa748..0x1fa750 (5/12 -> 10/27; keep 0x1fa74e tbb halfword dfe8)
+    #    Denominator word 0x1fa74c (12 -> 27) MUST precede numerator word 0x1fa748 (5 -> 10).
     stock_hd18 = rd(0x1FA744, 12)
     assert_disasm_full(stock_hd18[:-2], 0x1FA744, ["cmp r0, #4", "bhi.w #0x1fa870", "movs r5, #5", "movs r4, #0xc"])
     assert_disasm_full(rd(0x1FA74E, 4), 0x1FA74E, ["tbb [pc, r0]"])
@@ -245,7 +270,6 @@ rect_32:
     assert_disasm_full(new_hd18[:-2], 0x1FA744, ["cmp r0, #4", "bhi.w #0x1fa870", "movs r5, #0xa", "movs r4, #0x1b"])
     assert new_hd18[:6] == stock_hd18[:6] and new_hd18[-2:] == stock_hd18[-2:]
     check_no_straddling_32bit(new_hd18[6:-2], 0x1FA74A)
-    hd18_sites = [0x1FA748, 0x1FA74C]
 
     #    code=1 (1.3x, aspect=1): 0x1fa764..0x1fa76c (45/104 -> 20/39; keep 0x1fa76a tbb halfword dfe8)
     stock_hd13_a1 = rd(0x1FA764, 8)
@@ -253,18 +277,21 @@ rect_32:
     new_hd13_a1 = stock_hd13_a1[:2] + bytes.fromhex("14252724") + stock_hd13_a1[6:]
     assert_disasm_full(new_hd13_a1[:-2], 0x1FA764, ["bhi #0x1fa7b2", "movs r5, #0x14", "movs r4, #0x27"])
 
-    #    code=2 (1.5x): 0x1fa780..0x1fa788 (3/8 -> 4/9 before tbb) + 0x1fa7e0..0x1fa7e4 (beq 0x1fa7ee -> 0x1fa810)
-    stock_hd15 = rd(0x1FA780, 8)
-    assert_disasm_full(stock_hd15, 0x1FA780, ["cmp r0, #7", "bhi #0x1fa7d2", "movs r5, #3", "movs r4, #8"])
-    new_hd15 = bytes.fromhex("042509240728") + encode_thumb_bcc(0x1FA786, 8, 0x1FA7D2)
-    assert_disasm_full(new_hd15, 0x1FA780, ["movs r5, #4", "movs r4, #9", "cmp r0, #7", "bhi #0x1fa7d2"])
+    #    code=2 (1.5x): keep 0x1fa780 (`cmp r0,#7; bhi #0x1fa7d2`) intact so tbb [pc,r0] is ALWAYS guarded!
+    #    Atomic 4B 0x1fa784 (`movs r5,#3; movs r4,#8` -> `movs r5,#4; movs r4,#9`) + atomic 4B 0x1fa7e0 (`b.w hd15_aspect2`).
+    assert_disasm_full(rd(0x1FA780, 4), 0x1FA780, ["cmp r0, #7", "bhi #0x1fa7d2"])
+    stock_hd15 = rd(0x1FA784, 4)
+    assert_disasm_full(stock_hd15, 0x1FA784, ["movs r5, #3", "movs r4, #8"])
+    new_hd15 = bytes.fromhex("04250924")
+    assert_disasm_full(new_hd15, 0x1FA784, ["movs r5, #4", "movs r4, #9"])
 
     stock_hd15b = rd(0x1FA7E0, 4)
     assert_disasm_full(stock_hd15b, 0x1FA7E0, ["cmp r0, #2", "beq #0x1fa7ee"])
-    new_hd15b = stock_hd15b[:2] + encode_thumb_bcc(0x1FA7E2, 0, 0x1FA810)
-    assert_disasm_full(new_hd15b, 0x1FA7E0, ["cmp r0, #2", "beq #0x1fa810"])
+    new_hd15b = encode_thumb2_b_w(0x1FA7E0, syms_h32["hd15_aspect2"] & ~1)
+    assert_disasm_full(new_hd15b, 0x1FA7E0, [f"b.w #{syms_h32['hd15_aspect2'] & ~1:#x}"])
 
     #    code=3 (1.65x, aspect=1): 0x1fa7a0..0x1fa7a8 (15/44 -> 40/99; keep 0x1fa7a6 tbb halfword dfe8)
+    #    Denominator word 0x1fa7a4 (44 -> 99) MUST precede numerator word 0x1fa7a0 (15 -> 40).
     stock_hd165_a1 = rd(0x1FA7A0, 8)
     assert_disasm_full(stock_hd165_a1[:-2], 0x1FA7A0, ["bhi #0x1fa7f4", "movs r5, #0xf", "movs r4, #0x2c"])
     new_hd165_a1 = stock_hd165_a1[:2] + bytes.fromhex("28256324") + stock_hd165_a1[6:]
@@ -318,13 +345,15 @@ rect_32:
     for base, stock_b, new_b, label in (
         (0x1FA6DC, stock_call_layout, new_call_layout, "layout: bl picture_ratio -> pic_ratio_32"),
         (0x71FD9C, stock_call_ch17, new_call_ch17, "chunk 0x17 caller: bl picture_ratio -> pic_ratio_32"),
-        (0x7217D8, stock_call_7217, new_call_7217, "output framing: bl picture_ratio -> pic_ratio_7217"),
+        (0x7217D8, stock_call_7217, new_call_7217, "output framing: b.w pic_ratio_7217_tramp (atomic 4B, 0x7217dc untouched)"),
         (0x1FA32C, stock_rect32, new_rect32, "calc_rect 0x1fa328: hook rect_32 for 3:2 pillarbox on 16:9 HDMI"),
-        (0x1FA748, stock_hd18[4:12], new_hd18[4:12], "hdmi_desqueeze_ratio 1.8x (code 4) 5/12 -> 10/27"),
+        (0x1FA74C, stock_hd18[8:12], new_hd18[8:12], "hdmi_desqueeze_ratio 1.8x (code 4) den 12 -> 27 (before num->10)"),
+        (0x1FA748, stock_hd18[4:8], new_hd18[4:8], "hdmi_desqueeze_ratio 1.8x (code 4) num 5 -> 10"),
         (0x1FA764, stock_hd13_a1, new_hd13_a1, "hdmi_desqueeze_ratio 1.3x (code 1, aspect=1): 45/104 -> 20/39"),
-        (0x1FA780, stock_hd15, new_hd15, "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 before TBB"),
-        (0x1FA7A0, stock_hd165_a1, new_hd165_a1, "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): 15/44 -> 40/99"),
-        (0x1FA7E0, stock_hd15b, new_hd15b, "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9 (skip 2.0x branch)"),
+        (0x1FA784, stock_hd15, new_hd15, "hdmi_desqueeze_ratio 1.5x (code 2): set 4/9 (tbb cmp/bhi intact)"),
+        (0x1FA7A4, stock_hd165_a1[4:8], new_hd165_a1[4:8], "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): den 44 -> 99 (before num->40)"),
+        (0x1FA7A0, stock_hd165_a1[0:4], new_hd165_a1[0:4], "hdmi_desqueeze_ratio 1.65x (code 3, aspect=1): num 15 -> 40"),
+        (0x1FA7E0, stock_hd15b, new_hd15b, "hdmi_desqueeze_ratio 1.5x 16:9 keep 4/9 via hd15_aspect2"),
         (0x1FA7EC, stock_hd20, new_hd20, "hdmi_desqueeze_ratio 2.0x (code 5) 3/8 -> 1/3 (3:1 whole frame)"),
         (0x1FA874, stock_hd13_165, new_hd13_165, "hdmi_desqueeze_ratio 1.3x 20/39 & 1.65x 40/99 (16:9)"),
         (0x721E54, stock_crop, new_crop, "desqueeze 4:3 centre crop disabled (0x721e54, disjoint from S16)"),
@@ -635,12 +664,19 @@ def write_expected_header(design: dict, out_path: Path):
         "",
         "static const struct ram_word ram_words[] = {",
     ]
+    first_val, seen_tail = {}, {}
     for s in sites:
         a = int(s["ram_address"], 16)
         old_b = bytes.fromhex(s["old"])
         new_b = bytes.fromhex(s["new"])
-        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4
+        assert a % 4 == 0 and len(old_b) == 4 and len(new_b) == 4 and old_b != new_b
+        if a in seen_tail:
+            assert old_b == seen_tail[a], f"broken chain at {a:#x}: expected old={seen_tail[a].hex()}, got {old_b.hex()}"
+        else:
+            first_val[a] = old_b
+        seen_tail[a] = new_b
         lines.append(f"    {{ 0x{a:08x}U, {{ {hx(old_b)} }}, {{ {hx(new_b)} }} }}, /* {s['note']} */")
+    assert all(first_val[a] != seen_tail[a] for a in first_val), "chained writes cancel out"
     lines += ["};", "", "static const struct ram_guard ram_guards[] = {"]
     for g in guards:
         a = int(g["ram_address"], 16)

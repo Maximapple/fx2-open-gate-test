@@ -4,9 +4,9 @@
 
 ## Overview
 
-- **`hdmi32_fx2_v1` (`HM43` check, `HM44` apply, `HM45` putback, 31 sites / 15 guards)**:
-  1. `pic_ratio_32` & `rect_32` cave at `0x00ccc680..0x00ccc6ac` (strictly `< 0x00ccd000` `.rodata` XN boundary, guarded by `0x00ccc670` / `0x00ccc6ac`), hooked at `0x1fa6dc`, `0x71fd9c`, `0x7217d8`, and `0x1fa32c` so a 16:9 open-gate picture on a 16:9 HDMI panel (`panel == 2`) uses 3:2 pillarbox framing (`1620x1080` at 1080p, `3240x2160` at 2160p) without touching any `S16` (`lcd32dsq_fx2_v1`) site or guard.
-  2. `hdmi_desqueeze_ratio` (`0x1fa728`): updates all 5 anamorphic de-squeeze factors (`1.3x -> 20/39`, `1.5x -> 4/9`, `1.65x -> 40/99`, `1.8x -> 10/27`, `2.0x -> 1/3`) for 3:2 full-frame output on HDMI.
+- **`hdmi32_fx2_v1` (`HM43` check, `HM44` apply, `HM45` putback, 35 sites / 15 guards)**:
+  1. `pic_ratio_32`, `rect_32`, `pic_ratio_7217_tramp`, & `hd15_aspect2` cave at `0x00ccc680..0x00ccc6c0` (strictly `< 0x00ccd000` `.rodata` XN boundary, guarded by `0x00ccc670` / `0x00ccc6c0`), hooked atomically (4B-aligned, zero torn `bl`) at `0x1fa6dc`, `0x71fd9c`, `0x7217d8`, and `0x1fa32c` so a 16:9 open-gate picture on a 16:9 HDMI panel (`panel == 2`) uses 3:2 pillarbox framing (`1620x1080` at 1080p, `3240x2160` at 2160p) without touching any `S16` (`lcd32dsq_fx2_v1`) site or guard.
+  2. `hdmi_desqueeze_ratio` (`0x1fa728`): updates all 5 anamorphic de-squeeze factors (`1.3x -> 20/39`, `1.5x -> 4/9`, `1.65x -> 40/99`, `1.8x -> 10/27`, `2.0x -> 1/3`) denominator-first with the `cmp r0, #7; bhi` TBB guard kept intact in every intermediate state.
   3. Disables 4:3 centre crops cleanly at unguarded 4-byte-aligned `0x721e54` and `0x721538` (disjoint from `S16`).
 
 - **`hdmi32_pro_fx2_v1` (`HM46` check, `HM47` apply, `HM48` putback, 63 sites / 8 guards)**:
