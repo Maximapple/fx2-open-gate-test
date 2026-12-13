@@ -163,8 +163,33 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
+# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+#   - og30p: NTSC 29.97p 7K-readout open gate in drive mode 0x880 (3840x2560 via P5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
+#   - hq100p: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_fx2_v1, HQ5/HQ6) + AVC High 4:2:2 10-bit 100M (hd100pal422_fx2_v2, HQ19/HQ20).
+STEPS["og30p2560"] = ("L13", "P5", "L16", "NT19", "S16")
+STEPS["putback-30p2560"] = ("S17", "NT20", "L17", "P6", "L14")
+STEPS["og30p4992"] = ("L13", "NA5", "NA16", "NA19", "S16")
+STEPS["putback-30p4992"] = ("S17", "NA20", "NA17", "NA6", "L14")
+STEPS["og30p5248"] = ("L13", "NB5", "NB16", "NB19", "S16")
+STEPS["putback-30p5248"] = ("S17", "NB20", "NB17", "NB6", "L14")
+STEPS["og30p5376"] = ("L13", "NC5", "NC16", "NC19", "S16")
+STEPS["putback-30p5376"] = ("S17", "NC20", "NC17", "NC6", "L14")
+HQ100P_PRESETS = {
+    "hq10": ("HQ5", "HQ19"),
+    "10bit": ("HQ6", "HQ19"),
+    "hq8": ("HQ5", "HQ20"),
+    "stock": ("HQ6", "HQ20"),
+}
+STEPS["hq100p"] = HQ100P_PRESETS["hq10"]
+STEPS["putback-hq100p"] = ("HQ20", "HQ6")
+NTSC_ONLY_30P_FORMS = (
+    "og30p2560", "putback-30p2560",
+    "og30p4992", "putback-30p4992",
+    "og30p5248", "putback-30p5248",
+    "og30p5376", "putback-30p5376",
+)
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
-PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
+PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25", "hq100p", "putback-hq100p") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
 # changes XAVC S 4K 4:2:2 10-bit)
 HEVC25_FORMS = ("og2560", "og57", "og5760x4224", "og6144x3968", "og69",
@@ -173,10 +198,18 @@ HEVC25_FORMS = ("og2560", "og57", "og5760x4224", "og6144x3968", "og69",
 # S-I encoder step in the S-I forms: O19 / O20 at 3840x2560 (ogfilesih2560p1_fx2_v1), R19 / R20 at 5760x3840 (ogfilesih57p1_fx2_v1). NOT YET RUN ON AN FX2.
 SI_HEVC = {"I19": "O19", "I20": "O20", "G19": "R19", "G20": "R20"}
 SI_HEVC_FORMS = ("og2560si", "og57si", "putback-2560si", "putback-57si")
-TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og2560si", "og57si") + tuple(BEYOND) + ("hevc25", "og69")
+TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og2560si", "og57si") + tuple(BEYOND) + ("hevc25", "og69", "og30p2560", "og30p4992", "og30p5248", "og30p5376", "hq100p")
 SIZE_OF = {"og2560": "3840x2560", "og2560si": "3840x2560", "test7": "3840x2560", "og57": "5760x3840", "og57si": "5760x3840", "og69": "6912x2880",
            "og5760x4224": "5760x4224", "og6144x3968": "6144x3968", "og6144x4096": "6144x4096", "og6528x4224": "6528x4224",
-           "og6528x4288": "6528x4288", "hevc25": "3840x2160"}
+           "og6528x4288": "6528x4288", "hevc25": "3840x2160",
+           "og30p2560": "3840x2560", "og30p4992": "4992x3328", "og30p5248": "5248x3456", "og30p5376": "5376x3520", "hq100p": "1920x1080"}
+WAVE23_INFO = {
+    "og30p2560": "NTSC 29.97p 7K-readout open gate at 3840x2560 (mode 0x880, 294.6 MP/s, pixel aspect 1.000): XAVC HS 4K or XAVC S 4K 29.97p, MP4 headers 3840x2560. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p4992": "NTSC 29.97p 7K-readout open gate at 4992x3328 (mode 0x880, 497.9 MP/s, pixel aspect 1.000): XAVC HS 4K or XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 4992x3328. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p5248": "NTSC 29.97p 7K-readout open gate at 5248x3456 (mode 0x880, 543.6 MP/s, pixel aspect 1.012): XAVC HS 4K or XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 5248x3456. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p5376": "NTSC 29.97p 7K-readout open gate at 5376x3520 (mode 0x880, 567.1 MP/s below real-time ceiling, pixel aspect 1.018): XAVC HS 4K or XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 5376x3520. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "hq100p": "PAL 1080p 100p HQ (ae0c8pal_fx2_v1 + hd100pal422_fx2_v2): 12-bit HQ sensor readout (HMAX 500, VMAX 1440) + AVC High 4:2:2 10-bit 100M. Zero Backup.bin/NVRAM writes. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+}
 NEWKIT = {
     "og5760x4224": "open gate beyond 5.7K: 5760x4224 (pixel aspect 1.100). Each size ran on a PAL FX2 1.01 on 2026-11-28 (a contributor's pull request 18).",
     "og6144x3968": "open gate beyond 5.7K: 6144x3968 (pixel aspect 0.969). Ran on a PAL FX2 1.01 on 2026-11-28 (pull request 18).",
@@ -600,6 +633,7 @@ def main():
     ap.add_argument("--hevc25", action="store_true", help="PAL only: two more steps (rdD, s25D) that change two instructions of the camera application's code so "
                                                           "that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC; with a put back form: their put "
                                                           "back first (s25E, rdE). Goes with " + ", ".join(HEVC25_FORMS[:6]) + " and the put backs (hevc25p.md)")
+    ap.add_argument("--hq100p-preset", choices=sorted(HQ100P_PRESETS), default=None, help="preset for hq100p (hq10, 10bit, hq8, stock; default: hq10)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -609,9 +643,11 @@ def main():
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
         raise SystemExit("--dry-run and --selftest: choose one. Nothing was sent.")
+    if a.hq100p_preset is not None and a.what != "hq100p":
+        raise SystemExit("--hq100p-preset only goes with hq100p. Nothing was sent.")
     movie = a.movie_check                            # FX2: off unless asked for
     offline_mode = a.dry_run or a.selftest
-    steps = STEPS[a.what]
+    steps = HQ100P_PRESETS[a.hq100p_preset or "hq10"] if a.what == "hq100p" else STEPS[a.what]
     family = "NTSC"
     if a.si_hevc:
         if a.what not in SI_HEVC_FORMS:
@@ -620,13 +656,15 @@ def main():
     if a.hevc25 and a.what not in HEVC25_FORMS:
         raise SystemExit("--hevc25 goes with %s. Nothing was sent." % ", ".join(HEVC25_FORMS))
     pal_only = a.what in PAL_ONLY_FORMS or a.hevc25  # their sensor steps are mode 0x880's, or the HEVC words have no NTSC use (HS 4K is HEVC there)
-    by_family = any(k in PAL_STEPS for k in steps) or pal_only   # steps picked for NTSC or PAL: the check in the connection must read the same family
+    ntsc30p_only = a.what in NTSC_ONLY_30P_FORMS
+    by_family = any(k in PAL_STEPS for k in steps) or pal_only or ntsc30p_only   # steps picked for NTSC or PAL: the check in the connection must read the same family
     if pal_only:
         if a.ntsc:
             raise SystemExit("%s is PAL only (%s). Nothing was sent."
                              % ("--hevc25" if a.hevc25 else a.what,
                                 "on NTSC XAVC HS 4K records HEVC already" if a.hevc25 or "hevc25" in a.what else
-                                "its sensor steps are records of mode 0x880, 25p; none exists for NTSC"))
+                                "its sensor steps are records of mode 0x880, 25p; none exists for NTSC" if a.what not in ("hq100p", "putback-hq100p") else
+                                "PAL 1080p 100p (mode 0xae0) only"))
         known = last_family()
         if known and known[1] != "PAL":
             raise SystemExit("%s is PAL only, but the newest check (%s) reads this camera as %s. Set the camera's NTSC/PAL Selector to PAL, run "
@@ -639,6 +677,20 @@ def main():
                                  % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
         family = "PAL"
         steps = tuple(PAL_STEPS.get(k, k) for k in steps)
+    elif ntsc30p_only:
+        if a.pal:
+            raise SystemExit("%s is NTSC 29.97p only (not --pal). Nothing was sent." % a.what)
+        known = last_family()
+        if known and known[1] != "NTSC":
+            raise SystemExit("%s is NTSC 29.97p only, but the newest check (%s) reads this camera as %s. Set the camera's NTSC/PAL Selector to NTSC, run "
+                             "check_readonly again, then apply. Nothing was sent." % (a.what, known[0], known[1]))
+        if not offline_mode and a.replug and a.what in ("apply", "screen") + TESTS:
+            chk = last_check()
+            if chk is None or not chk[1]:
+                raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY (or leave out "
+                                 "--replug: the check then runs in the same session). Nothing was sent."
+                                 % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
+        family = "NTSC"
     elif by_family:
         if not offline_mode and a.replug and a.what in ("apply", "screen") + TESTS:
             chk = last_check()                       # the READY rule comes before any question (the NTSC/PAL one below included)
@@ -723,6 +775,14 @@ def main():
         say("  ported. NOT YET RUN ON AN FX2 (the classic encoder step CF19, --no-meta, is the one that recorded on an A7 IV).")
         say("  Camera settings: APS-C/Super 35 Off, S&Q off, File Format %s, %s. SteadyShot Off. 300 Mbps on the 100M+ settings: a V90 SD card or CFexpress Type A."
             % (TARGET_FORMATS.get("og69", {}).get(family) or FORMATS[family].split(" (")[0], RATE[family]))
+    elif a.what in WAVE23_INFO:
+        say("This is %s (%s): %s" % (a.what, " + ".join(steps), WAVE23_INFO[a.what]))
+        if a.what == "hq100p":
+            say("  Camera settings: NTSC/PAL Selector PAL, Movie, File Format XAVC S HD, 100p 100M, Proxy OFF.")
+        else:
+            say("  Camera settings: NTSC/PAL Selector NTSC, Movie, File Format XAVC HS 4K or XAVC S 4K, 30p (29.97p), APS-C/Super 35 Off, S&Q off.")
+            if a.what != "og30p2560":
+                say("  300 Mbps on the 100M and higher record settings: use a V90 SD card or CFexpress Type A.")
     elif a.what in FOURTH:
         say("This is %s of the fourth kit (%s)." % (a.what, " + ".join(steps)))
         say("  %s" % FOURTH[a.what])
@@ -842,7 +902,7 @@ def main():
             say("  stops by itself.%s" % (" PAL: the frame rate MediaInfo shows (25 expected)." if family == "PAL" else ""))
         say("  Do not use the power switch to undo it: it keeps the encoder step (L19) and leaves a mixed state. Battery out, or the putback.")
         say("  Do not change the frame rate or the file format while it is applied: the camera restarts by itself and is stock again (harmless).")
-        if "57" in a.what or a.what in BEYOND:
+        if "57" in a.what or a.what in BEYOND or a.what in ("og30p4992", "og30p5248", "og30p5376"):
             say("  5.7K clips do not play back in the camera (on the A7 IV they never did): check them on a computer, and do not retry playback.")
         say("  Before the next test: battery out for 10 seconds, switch on with the switch on STILL.")
         return

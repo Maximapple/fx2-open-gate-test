@@ -122,6 +122,30 @@ for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile69_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_CF$L.so"
 done
 for N in C5 C6 CP5 CP6 C16 C17 C19 C20 CF19 CF20; do echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (6.9K)"; done
+# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+#   NT19/NT20: 3840x2560 XAVC HS/S 4K including 29.97p (ogfile2560_hs_s_30_fx2_v1)
+#   NA*/NB*/NC*: 4992x3328 / 5248x3456 / 5376x3520 7K-readout open gate in mode 0x880 (NTSC 29.97p)
+#   HQ5/HQ6: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_fx2_v1); HQ19/HQ20: AVC High 4:2:2 10-bit 100M (hd100pal422_fx2_v2)
+for L in 19 20; do
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_30_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_NT$(($L)).so"
+  "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_hd100pal422_fx2_v2.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_HQ$L.so"
+done
+for spec in "NA og4992n880 og4992cp ogfile4992_30" "NB og5248n880 og5248cp ogfile5248_30" "NC og5376x3520n880 og5376x3520cp ogfile5376x3520_30"; do
+  set -- $spec
+  for L in 5 6; do
+    "${CC[@]}" -DLEVEL=$L "-DSITES_H=\"expected_sites_$2_fx2_v1.h\"" "-DDESIGN_LABEL=\"$2_fx2_v1\"" -DIMAGER=0x1750860UL -DCTRL_DRVPARAM=0x6acU -DREC=0x170U \
+      readcheck.c "$SEN" -o "$H/libJit_fx2_$1$L.so"
+  done
+  for L in 16 17; do "${CC[@]}" -DLEVEL=$L "-DWORDS_H=\"expected_words_$3_fx2_v1.h\"" readcheck.c "$SEN" -o "$H/libJit_fx2_$1$L.so"; done
+  for L in 19 20; do "${CC[@]}" -DLEVEL=$L "-DMP_H=\"expected_mp_$4_fx2_v1.h\"" -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_$1$L.so"; done
+done
+for L in 5 6; do
+  "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ae0c8pal_fx2_v1.h"' '-DDESIGN_LABEL="ae0c8pal_fx2_v1"' -DIMAGER=0x1750860UL -DCTRL_DRVPARAM=0x6acU -DREC=0x170U \
+    readcheck.c "$SEN" -o "$H/libJit_fx2_HQ$L.so"
+done
+for N in NT19 NT20 NA5 NA6 NA16 NA17 NA19 NA20 NB5 NB6 NB16 NB17 NB19 NB20 NC5 NC6 NC16 NC17 NC19 NC20 HQ5 HQ6 HQ19 HQ20; do
+  echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (Wave 2.3)"
+done
 cd "$H"
 # Pull request 19 of the public repo (merged 2026-11-29): HEVC at 25p on PAL (../hevc25p.md). rdhevc.c / s25hevc.c include fx2read.c (built
 # with FX2READ_NO_CTOR) and change one instruction of appFw.so's code; -DHS_MODE=1 applies, 0 puts back. They rebuild byte for byte (2026-11-29).

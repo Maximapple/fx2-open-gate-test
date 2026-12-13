@@ -203,8 +203,44 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m else key[0]
+
+
+# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via P5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
+#   - hq100p: PAL 1080p 100p 12-bit HQ readout ae0c8pal_fx2_v1 (HQ5/HQ6) + AVC High 4:2:2 10-bit 100M hd100pal422_fx2_v2 (HQ19/HQ20).
+WRITE_STEPS.update({
+    "NT19": ("libJit_fx2_NT19.so", "f51bf05ebfe297ff664093c31326bd73ae8f31669cba0ddb313e7fffd7ad7623", "apply ogfile2560_hs_s_30_fx2_v1 (3840x2560 XAVC HS/S 4K including 29.97p, MP4 headers 3840x2560; OFFLINE-EMULATED ONLY)"),
+    "NT20": ("libJit_fx2_NT20.so", "6f2d27f5c6b9e6e7832af63733225988b8c9ffeae7a6fb5e01af7afb716dab15", "put back ogfile2560_hs_s_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NA5": ("libJit_fx2_NA5.so", "f1162dab725ac1e37c49a2395ef0d840edcba868c52caf2b50075c9e5dbcd526", "apply og4992n880_fx2_v1 (4992x3328 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
+    "NA6": ("libJit_fx2_NA6.so", "0c32b270e80b86b7a98f8f8df6cf43fb6567afaff1de8a3c16c5981ad1467f6a", "put back og4992n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NA16": ("libJit_fx2_NA16.so", "e200d8ee349af9efca48e24d4dcb7ded903073d604bfe6b539b404bb9ca20c96", "apply og4992cp_fx2_v1 (4992x3328 scaler/DMM words; OFFLINE-EMULATED ONLY)"),
+    "NA17": ("libJit_fx2_NA17.so", "602e5a02dc448ef4e2fef802dac4cf186ef7ce15094eb0f2d79eabaa9eb20ab0", "put back og4992cp_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NA19": ("libJit_fx2_NA19.so", "01d5f70ba737290a099b9c584585f7247dc3f10f2c7e9c49d7e32b98942d253f", "apply ogfile4992_30_fx2_v1 (4992x3328 encoder 300M M=1 edit list 0 MP4 headers including 29.97p; OFFLINE-EMULATED ONLY)"),
+    "NA20": ("libJit_fx2_NA20.so", "4034ccbf74c1a2c3b3f736c5fa9378e197ab5f51bd9e56520e1c37a5438d26f4", "put back ogfile4992_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NB5": ("libJit_fx2_NB5.so", "9d8096ede87b57235de4d268185412d5557c5ae756befadb423fc806103afab5", "apply og5248n880_fx2_v1 (5248x3456 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
+    "NB6": ("libJit_fx2_NB6.so", "7a3b5620266808d0aa5291202c67d04116389d25a1a4dc414cce887fb6d21243", "put back og5248n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NB16": ("libJit_fx2_NB16.so", "c1536b41e4c8a35d28330e61ea885c03208978f0608c89b1b5f13afaca85a202", "apply og5248cp_fx2_v1 (5248x3456 scaler/DMM words; OFFLINE-EMULATED ONLY)"),
+    "NB17": ("libJit_fx2_NB17.so", "5cc981ffda6d0e196d113b12a423110b3475cd824a101aa00c1690b2cefa61f7", "put back og5248cp_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NB19": ("libJit_fx2_NB19.so", "206512020fb4b8f32247b635cfa022455f39c0f968ca856282c4854af268ee95", "apply ogfile5248_30_fx2_v1 (5248x3456 encoder 300M M=1 edit list 0 MP4 headers including 29.97p; OFFLINE-EMULATED ONLY)"),
+    "NB20": ("libJit_fx2_NB20.so", "39fd1f3d866fbd8418acd22742eb80acd72a42645b23ad57c254affe73b5d146", "put back ogfile5248_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NC5": ("libJit_fx2_NC5.so", "9afe7d51689e0361a131fcd1f75fd3b3ccc46d7d0a2d6c8583aa427f03318733", "apply og5376x3520n880_fx2_v1 (5376x3520 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
+    "NC6": ("libJit_fx2_NC6.so", "08c84d8257ae3e382a2ecd7e8fa72bd5fbd310ef252c828cafee8f7a88bb800a", "put back og5376x3520n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NC16": ("libJit_fx2_NC16.so", "e0342317369652d8206d4d3c893179c7ad6af3b99aec4c54b119323c41742ac7", "apply og5376x3520cp_fx2_v1 (5376x3520 scaler/DMM words; OFFLINE-EMULATED ONLY)"),
+    "NC17": ("libJit_fx2_NC17.so", "2ef6e7dc59f8824e5fd812968e92880be883e75e6c9d8b5ac726b45e1287df09", "put back og5376x3520cp_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NC19": ("libJit_fx2_NC19.so", "5a9409623e94eccd7c84b4b4532212058d6d860f0c1a25568c4211de7d4d9506", "apply ogfile5376x3520_30_fx2_v1 (5376x3520 encoder 300M M=1 edit list 0 MP4 headers including 29.97p; OFFLINE-EMULATED ONLY)"),
+    "NC20": ("libJit_fx2_NC20.so", "043993218cbeac87050a9600c77ef4b0339513dcc19a51bd9471c285770fe788", "put back ogfile5376x3520_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "HQ5": ("libJit_fx2_HQ5.so", "4b3998ec0feb12d04f622d5f5db9ebb8501278d2039c002f58a3093705628b68", "apply ae0c8pal_fx2_v1 (PAL 1080p 100p mode 0xae0 12-bit HQ readout, HMAX 500 VMAX 1440; OFFLINE-EMULATED ONLY)"),
+    "HQ6": ("libJit_fx2_HQ6.so", "255a0b39b1a5f1aa8be968a140ba81f298bb7f2a08049ff3e39fce4d92eb9236", "put back ae0c8pal_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "HQ19": ("libJit_fx2_HQ19.so", "4dd068a00fb3ac5fad97c46ba03cae48cbcf117ed41f9b9ae7c5f0983aaac3ff", "apply hd100pal422_fx2_v2 (PAL XAVC S HD 100p 100M High 4:2:2 10-bit; OFFLINE-EMULATED ONLY)"),
+    "HQ20": ("libJit_fx2_HQ20.so", "dc6c8de661e8e0129cdc653f0813acd9d10a4a5b03fec50130ef9e713d726e86", "put back hd100pal422_fx2_v2 (OFFLINE-EMULATED ONLY)"),
+})
+
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "NT": 3600, "NA": 3700, "NB": 3800, "NC": 4000, "R": 4100, "O": 4200, "C": 4300, "HQ": 4400}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: PREFIX_BASES.get(step_prefix(k), PREFIX_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
