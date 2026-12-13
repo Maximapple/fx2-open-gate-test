@@ -343,6 +343,55 @@
     "--si-hevc"
    ],
    "text": "Put back open_gate_5760x3840_si_hevc_test without a cold boot."
+  },
+  {
+   "name": "Check suppress popups (read-only)",
+   "args": [
+    "--suppress-popups-check"
+   ],
+   "text": "READ-ONLY check of hs10bit_fx2_v1 (31 sites, 0x44e -> 0x4bb) and ntscpal_fx2_v1 (2 sites, 0x36c/0x374) in appFw.so. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress XAVC HS 10-bit popup (HS37)",
+   "args": [
+    "--suppress-hs10bit-only"
+   ],
+   "text": "Apply hs10bit_fx2_v1 (31 sites in appFw.so, 0x44e -> 0x4bb) in RAM only. Takes effect immediately in RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back XAVC HS 10-bit popup (HS38)",
+   "args": [
+    "--suppress-hs10bit-putback"
+   ],
+   "text": "Put back hs10bit_fx2_v1 (restore 31 sites to stock 0x44e / branches in appFw.so RAM)."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup (SP37)",
+   "args": [
+    "--suppress-ntsc-pal-only"
+   ],
+   "text": "Apply ntscpal_fx2_v1 (2 sites in rep_boot_controller::init, 0x36c/0x374) in RAM only. Applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back NTSC/PAL popup (SP38)",
+   "args": [
+    "--suppress-ntsc-pal-putback"
+   ],
+   "text": "Put back ntscpal_fx2_v1 (restore 2 cbz w20 branches in appFw.so RAM)."
+  },
+  {
+   "name": "Suppress both popups (HS37 + SP37)",
+   "args": [
+    "--suppress-popups-only"
+   ],
+   "text": "Apply hs10bit_fx2_v1 (immediate in RAM) and ntscpal_fx2_v1 (warm standby/resume cycles only). 100% volatile RAM-only appFw.so patches. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back both popups (SP38 + HS38)",
+   "args": [
+    "--suppress-popups-putback"
+   ],
+   "text": "Put back both ntscpal_fx2_v1 and hs10bit_fx2_v1 in appFw.so RAM without a cold boot."
   }
  ],
  "choices": [
@@ -423,11 +472,30 @@
    ],
    "default": false,
    "text": "The old way: each step in its own USB connection, with an unplug and replug of the cable in between (the newest saved check must say READY). Off: the read-only check and every step in ONE connection, as fx2_batch.py sends them."
+  },
+  {
+   "name": "Suppress XAVC HS 10-bit popup (HS37)",
+   "args": [
+    "--suppress-hs10bit"
+   ],
+   "default": false,
+   "text": "Append hs10bit_fx2_v1 (31 sites in appFw.so, 0x44e -> 0x4bb). Takes effect immediately in RAM. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Suppress NTSC/PAL popup (SP37)",
+   "args": [
+    "--suppress-ntsc-pal"
+   ],
+   "default": false,
+   "text": "Append ntscpal_fx2_v1 (2 sites in appFw.so, 0x36c/0x374). Applies to warm standby/resume cycles only (not cold boot). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "extra": [
   "--no-screen",
-  "--no-meta"
+  "--no-meta",
+  "--suppress-hs10bit",
+  "--suppress-ntsc-pal",
+  "--suppress-popups"
  ],
  "modes": [
   {

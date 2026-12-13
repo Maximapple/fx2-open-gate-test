@@ -180,9 +180,22 @@ WRITE_STEPS = {
     # same two words as A16 (one or the other). Display only. E17 puts back S16's 1.95:1.
     "E16": ("libJit_fx2_E16.so", "2358983cf12c11b6d3d25a06bc0f4e926a550453a05abdc2d6b15937b9ca18dc", "De-Squeeze Display 1.3x entry shows 3:2 (1.5:1), the true open-gate shape in the viewfinder (dsq32_fx2_v1, on top of S16)"),
     "E17": ("libJit_fx2_E17.so", "45759dbcb7575166d322a5ac5d7361bd4bc747666baaa105ead402f0ba65c5ee", "put back S16's 1.3x shape (1.95:1) after E16"),
+    # Erlla Method 13 popup suppression (contrib/fx2/suppress_popups; 100% volatile RAM-only appFw.so patches; OFFLINE-EMULATED ONLY):
+    "HS36": ("libJit_fx2_HS36.so", "293e5feab8d770092d19acf0e766e3087f6a586645afc563272a8fece075e6ab", "check (read-only) hs10bit_fx2_v1: 19 guards and 31 sites (caution 0x44e -> 0x4bb) in appFw.so"),
+    "HS37": ("libJit_fx2_HS37.so", "ad6412d7fcb5a36ad42452af11784516ac898157c03699f3b8efc616f65ef188", "apply hs10bit_fx2_v1 (suppress XAVC HS 4:2:2 10bit caution 0x44e -> 0x4bb in appFw.so; immediate in RAM; OFFLINE-EMULATED ONLY)"),
+    "HS38": ("libJit_fx2_HS38.so", "18ca7ab45affbee3592e4a1da6427192090141cba38835e73ff9792db22b3ee0", "put back hs10bit_fx2_v1 (restore 31 sites to stock 0x44e / branches in appFw.so)"),
+    "SP36": ("libJit_fx2_SP36.so", "5ca98419d71ee1d2ce8314b51c4894fafbb36356d8081c3aabca498ec31f38c5", "check (read-only) ntscpal_fx2_v1: 5 guards and 2 sites (0x23aa0f8, 0x23aa650) in appFw.so"),
+    "SP37": ("libJit_fx2_SP37.so", "fc10dc3a55fc7e0faccaee418329dbbc6aee76fc00948f4dd81dfc8b465bfb25", "apply ntscpal_fx2_v1 (skip NTSC/PAL cautions 0x36c/0x374 in appFw.so; warm standby/resume cycles only; OFFLINE-EMULATED ONLY)"),
+    "SP38": ("libJit_fx2_SP38.so", "2905aeea0c756eeab6995247cf9b5b8841f33bc209bd10e0b65c44239d7aa62a", "put back ntscpal_fx2_v1 (restore 2 cbz w20 branches in appFw.so)"),
 }
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    if m and m.group(1) in PREFIX_BASES:
+        return m.group(1)
+    return key[0]
+
 def step_level(key):
-    """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
+    """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19, HS37 -> 37); a name of another shape (check,
     dump, rdD) keeps its old reading, everything after the first letter. Keys of the 6.9K state have two letters because the single letters are all taken."""
     m = re.fullmatch(r"[A-Z]+(\d+)", key)
     return m.group(1) if m else key[1:]
@@ -204,8 +217,10 @@ WRITE_STEPS.update({
 })
 
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
-               for k in WRITE_STEPS})
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500,
+                "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800,
+                "HS": 3600, "SP": 3700, "R": 4100, "O": 4200, "C": 4300}
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k)) for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
 # HEVC (VideoParamComb 2 -> 7) on its native sensor drive, so a PAL FX2 gets 4K 25p HEVC (see hevc25p.md). Each helper checks a
@@ -228,14 +243,17 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
+    verdict_ln = pick("== level 36 verdict: ")
+    verdict = verdict_ln.split(": ", 1)[1].split(":", 1)[0].strip() if verdict_ln and ": " in verdict_ln else None
     outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+               verdict if verdict else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "READY", "APPLIED", "PARTLY APPLIED"),
+                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or verdict_ln or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():

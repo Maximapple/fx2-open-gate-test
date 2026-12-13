@@ -1,0 +1,86 @@
+{
+ "schema_version": 1,
+ "design": "ntscpal_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2 (FX2), firmware 1.01",
+ "title": "Suppress NTSC/PAL boot modal popups (0x36c/0x374, volatile RAM, warm resume only)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "timing_note": "Applies to warm standby/resume cycles only (not cold boot).",
+ "target_library": "appFw.so",
+ "persistent_writes": false,
+ "caution_ids": {
+  "ntsc": "0x36c",
+  "pal": "0x374"
+ },
+ "artifact_sha256": {
+  "appFw.so": "b111be7d3cc36bd031e8a67e36d2b870d6833c1c8326a5b26b72e1b38619a17f"
+ },
+ "patches": [
+  {
+   "id": "NTSCPAL-boot-1",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x23aa0f8",
+   "va": "0x23aa0f8",
+   "old": "b4050034",
+   "new": "2d000014",
+   "code": true,
+   "note": "cbz w20, #0x23aa1ac -> b #0x23aa1ac (skip NTSC/PAL modal 1)"
+  },
+  {
+   "id": "NTSCPAL-boot-2",
+   "binary": "appFw.so",
+   "kind": "code",
+   "function": "rep_boot_controller::init",
+   "file_off": "0x23aa650",
+   "va": "0x23aa650",
+   "old": "74040034",
+   "new": "23000014",
+   "code": true,
+   "note": "cbz w20, #0x23aa6dc -> b #0x23aa6dc (skip NTSC/PAL modal 2)"
+  }
+ ],
+ "guards": [
+  {
+   "binary": "appFw.so",
+   "file_off": "0x0",
+   "va": "0x0",
+   "len": 16,
+   "expected": "7f454c46020101030000000000000000",
+   "note": "ELF64 header magic"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23aa0e8",
+   "va": "0x23aa0e8",
+   "len": 16,
+   "expected": "7ea4d797140040b9e00313aae6f13794",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23aa0fc",
+   "va": "0x23aa0fc",
+   "len": 16,
+   "expected": "a0af40b9e00400341f040071e0040054",
+   "note": "rep_boot_controller::init NTSC/PAL site 1 post-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23aa640",
+   "va": "0x23aa640",
+   "len": 16,
+   "expected": "28a3d797140040b9e00313aa90f03794",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 pre-guard"
+  },
+  {
+   "binary": "appFw.so",
+   "file_off": "0x23aa654",
+   "va": "0x23aa654",
+   "len": 16,
+   "expected": "a0af40b9600300341f040071a0030054",
+   "note": "rep_boot_controller::init NTSC/PAL site 2 post-guard"
+  }
+ ]
+}

@@ -173,6 +173,39 @@ HEVC25_FORMS = ("og2560", "og57", "og5760x4224", "og6144x3968", "og69",
 # S-I encoder step in the S-I forms: O19 / O20 at 3840x2560 (ogfilesih2560p1_fx2_v1), R19 / R20 at 5760x3840 (ogfilesih57p1_fx2_v1). NOT YET RUN ON AN FX2.
 SI_HEVC = {"I19": "O19", "I20": "O20", "G19": "R19", "G20": "R20"}
 SI_HEVC_FORMS = ("og2560si", "og57si", "putback-2560si", "putback-57si")
+# Erlla Method 13 popup suppression (contrib/fx2/suppress_popups): 100% volatile RAM-only appFw.so patches (zero flash/NAND/Backup writes).
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+STEPS.update({
+    "suppress-popups-check": ("HS36", "SP36"),
+    "suppress-popups": ("HS37", "SP37"),
+    "suppress-popups-putback": ("SP38", "HS38"),
+    "suppress-hs10bit-check": ("HS36",),
+    "suppress-hs10bit": ("HS37",),
+    "suppress-hs10bit-putback": ("HS38",),
+    "suppress-ntsc-pal-check": ("SP36",),
+    "suppress-ntsc-pal": ("SP37",),
+    "suppress-ntsc-pal-putback": ("SP38",),
+})
+POPUP_FLAG_MAP = {
+    "--suppress-popups-check": "suppress-popups-check",
+    "--suppress-popups-only": "suppress-popups",
+    "--suppress-popups-putback": "suppress-popups-putback",
+    "--suppress-hs10bit-check": "suppress-hs10bit-check",
+    "--suppress-hs10bit-only": "suppress-hs10bit",
+    "--suppress-hs10bit-putback": "suppress-hs10bit-putback",
+    "--suppress-ntsc-pal-check": "suppress-ntsc-pal-check",
+    "--suppress-ntsc-pal-only": "suppress-ntsc-pal",
+    "--suppress-ntsc-pal-putback": "suppress-ntsc-pal-putback",
+}
+POPUP_FORMS = tuple(POPUP_FLAG_MAP.values())
+POPUP_CHECK_FORMS = ("suppress-popups-check", "suppress-hs10bit-check", "suppress-ntsc-pal-check")
+POPUP_PUTBACK_FORMS = ("suppress-popups-putback", "suppress-hs10bit-putback", "suppress-ntsc-pal-putback")
+POPUP_NOTES = [
+    "Suppress Popups (Erlla Method 13): 100% volatile RAM-only appFw.so patches (zero flash, NAND, Backup.bin, or sdboot-loader writes).",
+    "hs10bit (hs10bit_fx2_v1, 31 sites, 0x44e -> 0x4bb): takes effect immediately in RAM.",
+    "ntsc-pal (ntscpal_fx2_v1, 2 sites, 0x36c/0x374): applies to warm standby/resume cycles only (not cold boot).",
+    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+]
 TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og2560si", "og57si") + tuple(BEYOND) + ("hevc25", "og69")
 SIZE_OF = {"og2560": "3840x2560", "og2560si": "3840x2560", "test7": "3840x2560", "og57": "5760x3840", "og57si": "5760x3840", "og69": "6912x2880",
            "og5760x4224": "5760x4224", "og6144x3968": "6144x3968", "og6144x4096": "6144x4096", "og6528x4224": "6528x4224",
@@ -578,6 +611,13 @@ def menu_hint(k):
 
 
 def main():
+    raw_argv = list(sys.argv[1:])
+    found_pop = [f for f in POPUP_FLAG_MAP if f in raw_argv]
+    if len(found_pop) > 1:
+        raise SystemExit("Choose only one --suppress-*-check / -only / -putback flag. Nothing was sent.")
+    if found_pop:
+        f = found_pop[0]
+        raw_argv = [POPUP_FLAG_MAP[f] if x == f else x for x in raw_argv]
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
@@ -601,10 +641,16 @@ def main():
                                                           "that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC; with a put back form: their put "
                                                           "back first (s25E, rdE). Goes with " + ", ".join(HEVC25_FORMS[:6]) + " and the put backs (hevc25p.md)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
+    ap.add_argument("--suppress-popups", action="store_true", help="append Erlla Method 13 popup suppression (hs10bit_fx2_v1 + ntscpal_fx2_v1, or filtered by --popup-mode; "
+                                                                  "hs10bit immediate in RAM, ntsc-pal warm standby/resume only; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-hs10bit", action="store_true", help="append XAVC HS 4:2:2 10bit caution 0x44e -> 0x4bb suppression (hs10bit_fx2_v1, HS37; immediate in RAM; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--suppress-ntsc-pal", action="store_true", help="append NTSC/PAL caution 0x36c/0x374 suppression (ntscpal_fx2_v1, SP37; warm standby/resume cycles only, not cold boot; OFFLINE-EMULATED ONLY)")
+    ap.add_argument("--popup-mode", choices=("both", "hs10bit", "ntsc-pal"), default="both",
+                    help="popup group for --suppress-popups / standalone suppress-popups* (default: both); hs10bit is immediate in RAM, ntsc-pal applies to warm standby/resume cycles only")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
                                                           "after the read-only check in the same session, as fx2_batch.py sends its plans (since 2026-11-29)")
-    a = ap.parse_args()
+    a = ap.parse_args(raw_argv)
     if a.movie_check and a.no_movie_check:
         raise SystemExit("--movie-check and --no-movie-check do not go together. Nothing was sent.")
     if a.dry_run and a.selftest:
@@ -612,6 +658,17 @@ def main():
     movie = a.movie_check                            # FX2: off unless asked for
     offline_mode = a.dry_run or a.selftest
     steps = STEPS[a.what]
+    if a.what in ("suppress-popups-check", "suppress-popups", "suppress-popups-putback") and a.popup_mode != "both":
+        suffix = {"suppress-popups-check": "-check", "suppress-popups": "", "suppress-popups-putback": "-putback"}[a.what]
+        steps = STEPS[f"suppress-{a.popup_mode}{suffix}"]
+    if a.suppress_popups or a.suppress_hs10bit or a.suppress_ntsc_pal:
+        if a.what in POPUP_FORMS:
+            raise SystemExit("%s already selects popup suppression steps. Nothing was sent." % a.what)
+        want_hs = a.suppress_hs10bit or (a.suppress_popups and a.popup_mode in ("both", "hs10bit"))
+        want_np = a.suppress_ntsc_pal or (a.suppress_popups and a.popup_mode in ("both", "ntsc-pal"))
+        pop_apply = tuple(([ "HS37"] if want_hs else []) + (["SP37"] if want_np else []))
+        pop_putback = tuple((["SP38"] if want_np else []) + (["HS38"] if want_hs else []))
+        steps = (pop_putback + steps) if a.what.startswith("putback") or a.what == "screen-putback" else (steps + pop_apply)
     family = "NTSC"
     if a.si_hevc:
         if a.what not in SI_HEVC_FORMS:
@@ -706,7 +763,10 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY (or leave out --replug: "
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in POPUP_CHECK_FORMS:
+        say("This is READ-ONLY (zero memory writes): checks guards and sites in appFw.so.")
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
     if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")
@@ -749,6 +809,9 @@ def main():
         say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
         if a.what == "squeeze":
             say("  (squeeze works on FX2s, NTSC with L5 and PAL with Q5, GitHub issues 1 and 5.)")
+    elif a.what in POPUP_FORMS:
+        for line in POPUP_NOTES:
+            say("  " + line)
     elif applying:
         say("On the FX2 this state CRASHES on MOVIE entry (2026-11-25 and 2026-11-26: a forced exception and a restart to stock). The first failing")
         say("  step is L16 after L5. Use open_gate_squeezed (works) or the fourth kit's open_gate_3840x2560_test instead.")
@@ -779,7 +842,7 @@ def main():
         say("On a Mac: quit Lightroom, Photos and Image Capture first. They take hold of the camera's card (Lightroom froze an FX2 on 'Accessing').")
     if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.what not in POPUP_CHECK_FORMS and input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, family if by_family else None)

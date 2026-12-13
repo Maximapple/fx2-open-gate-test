@@ -397,6 +397,17 @@ Every stop prints a reason and "Nothing was sent" or what was sent. Please send 
 - *WARNING: the encoder side (L19) is still applied but every coprocessor site is stock*: the state the power switch leaves. Pull the battery for 10 seconds (or run `open_gate_putback_3840x2560`), then apply again.
 - *the newest check (…) reads this camera as PAL* (or NTSC) when you gave the other one: set the NTSC/PAL Selector the way you want, run `check_readonly` again, then the apply.
 
+### Suppress Common Modal Popups (`--suppress-popups`, `--suppress-hs10bit`, `--suppress-ntsc-pal`)
+
+**OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+100% volatile RAM-only `appFw.so` patches implementing Erlla Method 13 (`contrib/fx2/suppress_popups`, zero flash/NAND/`Backup.bin`/`sdboot-loader` writes):
+
+- `hs10bit_fx2_v1` (31 sites, `HS36`/`HS37`/`HS38`, `0x44e` → `0x4bb`): suppresses the XAVC HS 4:2:2 10bit playback environment popup across Rec Setting, File Format, 12 caution getters, and 17 `.data.rel.ro` option rows. **`hs10bit` takes effect immediately in RAM.**
+- `ntscpal_fx2_v1` (2 sites, `SP36`/`SP37`/`SP38`, `0x36c`/`0x374` in `rep_boot_controller::init`): skips the "Running on NTSC." / "Running on PAL." boot modal checks. **`ntsc-pal` applies to warm standby/resume cycles only (not cold boot).**
+
+Launchers: `macos/suppress_popups_{check,apply,putback}.command` and `windows/suppress_popups_{check,apply,putback}.cmd` (or `--suppress-popups` / `--suppress-hs10bit` / `--suppress-ntsc-pal` with `fx2_apply.py`, and `--popup-mode {both,hs10bit,ntsc-pal}`).
+
 ## What is in here
 
 - `windows/`: the launchers, `setup.cmd`, and `tools/`:
