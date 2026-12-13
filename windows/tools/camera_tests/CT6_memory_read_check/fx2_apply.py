@@ -32,6 +32,8 @@ session the whole plan runs on the simulated camera. fx2_batch.py and its plans 
                    if the newest SAVED check says READY.
   --movie-check    after an apply, screen or test: the closing read-only dump on MOVIE described below. OFF by default since 2026-11-29;
                    --no-movie-check and the earlier --no-movie-session are accepted (they are the default now).
+  --firmware VERSION  the firmware version the camera shows (Menu > Setup > Version), so the script does not ask
+  -y, --yes        confirmed already: do not ask to type YES before sending (every other check still runs)
   --dry-run / --selftest   each step's dry run or self-test, then the whole plan as ONE session on the simulated camera. Nothing is sent.
 
 The FX2 counterpart of fx3_apply.py (the FX3 kit, which records open gate on two FX3s). The FX2 is the A7 IV's sensor (IMX710 class)
@@ -577,6 +579,27 @@ def menu_hint(k):
         say("Nothing after the menu's put back was run. To be sure of the camera's state: cold boot it (battery out for 10 seconds).")
 
 
+def confirmed(yes):
+    """YES before anything is sent: typed, or -y / --yes on the command line. Every other check still runs."""
+    if yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+        return True
+    return input("Type YES to write to the camera's memory: ").strip() == "YES"
+
+
+def firmware_shown(given):
+    """The firmware version the camera shows: from --firmware VERSION if given, else asked. Must be FIRMWARE."""
+    if given is None:
+        shown = input("Firmware version in the camera's menu: ")
+    else:
+        say("Firmware version in the camera's menu (--firmware): %s" % given.strip())
+        shown = given
+    shown = shown.strip()
+    if shown != FIRMWARE:
+        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
+    return shown
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
@@ -585,6 +608,8 @@ def main():
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
                     help="no closing read-only session (the default since 2026-11-29; accepted for the earlier launchers)")
     ap.add_argument("--movie-check", action="store_true", help="after an apply, screen or test: the closing read-only dump on MOVIE (off by default since 2026-11-29)")
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--no-meta", action="store_true", help="with apply, og2560, og57 and the S-I forms: the encoder step without the MP4 header size (N19 / M19); the headers keep saying 3840x2160")
     ap.add_argument("--ntsc", action="store_true", help="the camera is set to NTSC (23.98p): the sensor-side steps L5 / H5")
     ap.add_argument("--pal", action="store_true", help="the camera is set to PAL (25p): the sensor-side steps Q5 / P5 / J5 (mode 0x880)")
@@ -777,9 +802,8 @@ def main():
         say("Before you go on: a charged battery, and the switch on %s." % STILL)
     if sys.platform == "darwin":
         say("On a Mac: quit Lightroom, Photos and Image Capture first. They take hold of the camera's card (Lightroom froze an FX2 on 'Accessing').")
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
-        raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    firmware_shown(a.firmware)
+    if not confirmed(a.yes):
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, family if by_family else None)

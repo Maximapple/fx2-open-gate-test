@@ -5,7 +5,7 @@ rem FX2 (firmware 1.01): DIAGNOSTIC TEST 2 (second kit): the raw write buffer an
 rem WRITES into the camera's memory (not firmware, not settings). A cold boot (battery out for 10 seconds) returns it to stock. The power switch alone does NOT: it keeps the encoder step (a mixed state not to record in).
 rem Extra options are passed on, e.g.  --ntsc  --pal  --dsq-menu  --movie-check  --replug  --dry-run  --selftest
 cd /d "%~dp0"
-echo ==== FX2 open gate test2_squeeze_only, kit %VERSION%: fx2_apply.py 3a9c5015fe59, De-Squeeze menu (--dsq-menu) dsqmenu_fx2_v1 e8737c57dc2a ====
+echo ==== FX2 open gate test2_squeeze_only, kit %VERSION%: fx2_apply.py 9cfa09aa7c93, De-Squeeze menu (--dsq-menu) dsqmenu_fx2_v1 e8737c57dc2a ====
 if not exist ".venv\Scripts\python.exe" (
   echo Python environment missing: run setup.cmd first.
   pause
