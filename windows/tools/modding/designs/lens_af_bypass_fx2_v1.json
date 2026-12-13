@@ -1,0 +1,45 @@
+{
+ "schema_version": 1,
+ "design": "lens_af_bypass_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2 (FX2), firmware 1.01",
+ "kind": "ram_words",
+ "title": "Erlla Method 05 lens AF bypass (cpapp-b.bin single getter word 0xb377d8 -> return 0)",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "persistent_writes": false,
+ "artifact_sha256": {
+  "cpapp-b.bin": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29"
+ },
+ "load_base": "0x108000",
+ "apply_order": [
+  "0xb377d8"
+ ],
+ "putback_order": [
+  "0xb377d8"
+ ],
+ "sites": [
+  {
+   "ram_address": "0xb377d8",
+   "file_off": "0xa2f7d8",
+   "old": "41f23a40",
+   "new": "00207047",
+   "what": "Erlla Method 05 filter getter: movw r0, #0x143a -> movs r0, #0; bx lr"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xb377c8",
+   "file_off": "0xa2f7c8",
+   "len": 16,
+   "bytes": "022a88bf0123184000e0012008707047",
+   "what": "Erlla Method 05 filter setter tail immediately before getter 0xb377d8"
+  },
+  {
+   "ram_address": "0xb377dc",
+   "file_off": "0xa2f7dc",
+   "len": 16,
+   "bytes": "c0f29c1000787047014611f8012f4b78",
+   "what": "Erlla Method 05 getter tail + next helper prologue immediately after 0xb377d8"
+  }
+ ]
+}

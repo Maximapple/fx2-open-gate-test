@@ -420,4 +420,23 @@ Everything below is in the desktop window, in the phone app and as launchers. Co
 - **XAVC S-I 4K recorded as HEVC, I pictures only**: `open_gate_3840x2560_si_hevc_test`, `open_gate_5760x3840_si_hevc_test` and put backs (`--si-hevc` on `og2560si` / `og57si`). The A7 IV's 5.7K one ran (24p). **Not yet run on an FX2.**
 - **Viewfinder at 3:2** (pull request 23, ran on a PAL FX2): `--evf32` after the screen step (E16; E17 puts it back). Not together with the De-Squeeze Display menu.
 
+## Wave 5 mods and FX2 1.01 native/upstream status
+
+Every new Wave 5 mod below is **OFFLINE-EMULATED ONLY — not yet tested on physical hardware** (RAM-only, cold boot / battery pull restores stock):
+
+- **Erlla Method 05 lens AF bypass (`lens_af_bypass_fx2_v1`: `LA16` / `LA17`)** — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Patches single getter word `0xb377d8` (`movw r0, #0x143a` -> `movs r0, #0; bx lr`) in `cpapp-b.bin` RAM so third-party/adapted lenses whose ID fails `(id >> 14) <= 2` keep AF capability bits across all 13 `BL 0xb377d8` callers. Launchers: `lens_af_apply` / `lens_af_putback` (or `--lens-af-bypass`).
+- **Video NR native menu + Custom Key + 2560p playback classifier (`nrmenu_fx2_v1`: `NR36` / `NR37` / `NR38`, v2 async)** — **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.** Exposes all 5 NR modes (`Stock NR`, `NR Off`, `NR+LIM Off`, `3DNR Off`, `Spatial Off`) in `appFw.so` RAM (`leaf 438` / `mid 427` / `rows 1729..1733`, Custom Key `Tab0 grp[3] slot[5]`, `[leaf+0x70]` wired to `nr_cond`), and updates `appFw.so` playback classifiers (`0x27de3c8..0x27de3d4`, `0x30e2964`, `0x30e296c`) for 2560p playback. `nr_avail`/`nr_get` use cached state with zero DMM/DMA/`/dev/mem` calls; DMA writes happen only in `nr_commit` to coprocessor lines `0x18f6380` (`CamNrv`) and `0x1f43380` (`CamNrOnOff`/`LIM28`). Launchers: `nrmenu_check` / `nrmenu_apply` / `nrmenu_putback` (or `--nr-menu`).
+
+### FX2 1.01 native / upstream status (verified against FX2 1.01 firmware binaries)
+
+| Item | FX2 1.01 status | Evidence |
+|---|---|---|
+| `awb_fx2` (AWB Priority tuning) | **Stock native** | `cpapp-b.bin` `0x240dca..0x240e28` -> `0x47888c` -> `0x272524` already decodes and applies AWB Priority values natively |
+| `pal25_hevc_422` (PAL 25p HEVC 4:2:2) | **Already upstream** | `rdD`/`s25D` (`rdhevc.c` `0x390fa3c`, `s25hevc.c` `0x390890c`), `s4khevc`/`og57hevc`, `--hevc25` |
+| `ogfilesih2560` (XAVC S-I HEVC 2560p) | **Already upstream** | `O19`/`O20` (`ogfilesih2560p1_fx2_v1`), `--si-hevc` on `og2560si` |
+| `big6` (BIG6 Cine home) | **Stock native** | `appFw.so` `.rodata` `GUIDE_BIG6_FRAME_RATE` / `GUIDE_BIG6_FPS_SELECT` |
+| `cineei` (Cine EI / Log Base ISO) | **Stock native** | `appFw.so` `.rodata` `No56_CineEIBaseISO`, `VAL_is_valid_support_setting_still_log_shooting_*`, `extern_BKID_APP_EXTERN_BASE_ISO()` |
+| `shutterangle3` (Shutter Angle) | **Stock native** | `appFw.so` `.rodata` `No1577_BackgroundOfShutterAngleForMovieModeIcon`, `VAL_setting_mode_shutter_MODE_SHUTTER_ANGLE`, `VAL_setting_shutter_angle_SHUTTER_ANGLE_64F` |
+| `camid` (Camera ID / Reel Number) | **Stock native** | `appFw.so` `.rodata` `BKID_APP_SETTING_XAVC_S_FILE_NAME_CAMID_CAMERA_ID`, `INFRA_NOTIFY_MOVIE_REC_REEL_NO_UPDATE`, `VAL_update_required_xavcs_file_name_reel_number_*` |
+
 **30p is not set up.** Please report what ran, with the camera_private folders.

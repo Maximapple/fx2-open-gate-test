@@ -181,9 +181,14 @@ WRITE_STEPS = {
     "E16": ("libJit_fx2_E16.so", "2358983cf12c11b6d3d25a06bc0f4e926a550453a05abdc2d6b15937b9ca18dc", "De-Squeeze Display 1.3x entry shows 3:2 (1.5:1), the true open-gate shape in the viewfinder (dsq32_fx2_v1, on top of S16)"),
     "E17": ("libJit_fx2_E17.so", "45759dbcb7575166d322a5ac5d7361bd4bc747666baaa105ead402f0ba65c5ee", "put back S16's 1.3x shape (1.95:1) after E16"),
 }
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    return m.group(1) if m else key[0]
+
+
 def step_level(key):
-    """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19); a name of another shape (check,
-    dump, rdD) keeps its old reading, everything after the first letter. Keys of the 6.9K state have two letters because the single letters are all taken."""
+    """The library's level number of a step name: the digits at its end (L5 -> 5, K19 -> 19, CP5 -> 5, CF19 -> 19, LA16 -> 16, NR36 -> 36); a name of another shape (check,
+    dump, rdD) keeps its old reading, everything after the first letter."""
     m = re.fullmatch(r"[A-Z]+(\d+)", key)
     return m.group(1) if m else key[1:]
 
@@ -201,10 +206,19 @@ WRITE_STEPS.update({
     "C20": ("libJit_fx2_C20.so", "49e4cd5b9ff42a32f34a3f2cb17975e2a989253b547aed61bbe87f549e289371", "put back the encoder-side design ogfile69r300m1_fx2_v4"),
     "CF19": ("libJit_fx2_CF19.so", "0b922028feb763803ec9e3325031369b8d2cac25c894b464f4e323507767d10d", "apply the classic encoder-side design ogfile69_fx2_v1 for 6.9K (205 + 4 sites: the A7 IV's ogfile69_v1 that recorded on an A7 IV, F908; the menu's bit rate, B pictures, MP4 headers 3840x2160)"),
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
+    # Wave 5 (2026-12-13, OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+    #   LA16/LA17: Erlla Method 05 lens AF bypass (lens_af_bypass_fx2_v1, single cpapp-b.bin getter word 0xb377d8 -> movs r0,#0; bx lr).
+    #   NR36/NR37/NR38: Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_fx2_v1, v2 async block, read-only check / apply / put back).
+    "LA16": ("libJit_fx2_LA16.so", "09be28790ac17d7e14c8472440bb0562ee3a8aee9de43afad8855e291811aa1c", "apply lens_af_bypass_fx2_v1 (Erlla Method 05 lens AF bypass in cpapp-b.bin RAM; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "LA17": ("libJit_fx2_LA17.so", "5445e0cf35a8fcc415cc1b8626a7fe7b1b3561c270c8936263ea6964efebe55a", "put back lens_af_bypass_fx2_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "NR36": ("libJit_fx2_NR36.so", "74e7556153e6fbab92ccfc0b8bb5999d6aec49d111a66e801869f56bbe31e4f1", "check nrmenu_fx2_v1 Video NR native menu + Custom Key + 2560p playback classifier sites (read-only; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "NR37": ("libJit_fx2_NR37.so", "15c5b7436cbc5af35c3e73126bd2a2ccbe37a257a7ce076861e7fe95a4fb1366", "apply nrmenu_fx2_v1 (Video NR native menu + Custom Key + 2560p playback classifier in appFw.so RAM; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "NR38": ("libJit_fx2_NR38.so", "69a1a61fcced49b126e2a51ebc7a39cd3d464049e7381d4267acb131027490fc", "put back nrmenu_fx2_v1 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
 })
 
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "LA": 3400, "NR": 3500, "R": 4100, "O": 4200, "C": 4300}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: PREFIX_BASES.get(step_prefix(k), PREFIX_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
@@ -228,14 +242,16 @@ def write_result(data):
     text = data.decode("utf8", "replace")
     lines = text.split("\n")
     pick = lambda start: next((ln for ln in lines if ln.startswith(start)), None)
-    outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
+    verdict = next((ln for ln in lines if ln.startswith("== level ") and " verdict: " in ln), None)
+    outcome = (verdict.split(" verdict: ", 1)[1].split(":")[0] if verdict else
+               "UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
     return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
-            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
-                   "outcome_line": pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
+            "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO", "READY", "APPLIED"),
+                   "outcome_line": verdict or pick("DONE: ") or pick("NOTHING TO DO") or pick("NOT DONE: ") or pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE"), "problem_lines": problems}}
 
 
 def reference():

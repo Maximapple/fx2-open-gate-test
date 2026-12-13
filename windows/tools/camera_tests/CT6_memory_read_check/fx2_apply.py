@@ -163,6 +163,18 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
+# 2026-12-13 (Wave 5, OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+#   lens-af / lens-af-putback (LA16 / LA17): Erlla Method 05 lens AF bypass (lens_af_bypass_fx2_v1).
+#   nrmenu-check / nrmenu / nrmenu-putback (NR36 / NR37 / NR38): Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_fx2_v1, v2 async).
+STEPS["lens-af"] = ("LA16",)
+STEPS["lens-af-putback"] = ("LA17",)
+STEPS["nrmenu-check"] = ("NR36",)
+STEPS["nrmenu"] = ("NR36", "NR37")
+STEPS["nrmenu-putback"] = ("NR38",)
+LENSAF_FORMS = ("lens-af", "lens-af-putback")
+NRMENU_FORMS = ("nrmenu-check", "nrmenu", "nrmenu-putback")
+STANDALONE_INDEPENDENT = LENSAF_FORMS + NRMENU_FORMS
+READ_ONLY_FORMS = ("nrmenu-check",)
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -600,6 +612,8 @@ def main():
     ap.add_argument("--hevc25", action="store_true", help="PAL only: two more steps (rdD, s25D) that change two instructions of the camera application's code so "
                                                           "that XAVC S 4K 25p 4:2:2 10-bit records HEVC (H.265) instead of AVC; with a put back form: their put "
                                                           "back first (s25E, rdE). Goes with " + ", ".join(HEVC25_FORMS[:6]) + " and the put backs (hevc25p.md)")
+    ap.add_argument("--lens-af-bypass", action="store_true", help="with apply, putback, or open-gate apply/putback forms: also apply/put back Erlla Method 05 lens AF bypass (LA16 or LA17; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)")
+    ap.add_argument("--nr-menu", action="store_true", help="with apply, putback, or open-gate apply/putback forms: also apply/put back RAM-only Video NR native menu + Custom Key + 2560p playback classifier (NR36/NR37 or NR38; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)")
     ap.add_argument("--selftest", action="store_true", help="each step's self-test on the simulated camera, then the whole plan as one simulated session; nothing is sent")
     ap.add_argument("--replug", action="store_true", help="the old way: each step in its own USB session, with an unplug and replug of the cable in between "
                                                           "(and the newest SAVED check must say READY). Without it every step goes in ONE USB session, "
@@ -684,7 +698,15 @@ def main():
             raise SystemExit("--dsq-menu goes with a form that has the screen step S16 (apply, screen, squeeze, og2560, og57, og2560si, og57si) or "
                              "its put back S17 (putback, screen-putback, putback-2560, putback-57 and the S-I put backs), not with --no-screen: the "
                              "menu drives the preview lines S16 sets up. Nothing was sent.")
-    applying = a.what in ("apply", "screen") + TESTS
+    if a.lens_af_bypass:
+        if a.what in STANDALONE_INDEPENDENT or a.what in ("screen", "screen-putback") or a.what.startswith("test"):
+            raise SystemExit("--lens-af-bypass goes with apply, putback, or open-gate apply/putback forms (or run lens-af / lens-af-putback standalone). Nothing was sent.")
+        steps = ("LA17",) + steps if a.what.startswith("putback") else steps + ("LA16",)
+    if a.nr_menu:
+        if a.what in STANDALONE_INDEPENDENT or a.what in ("screen", "screen-putback") or a.what.startswith("test"):
+            raise SystemExit("--nr-menu goes with apply, putback, or open-gate apply/putback forms (or run nrmenu / nrmenu-putback / nrmenu-check standalone). Nothing was sent.")
+        steps = ("NR38",) + steps if a.what.startswith("putback") else steps + ("NR36", "NR37")
+    applying = a.what in ("apply", "screen", "lens-af", "nrmenu") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -706,7 +728,18 @@ def main():
         raise SystemExit("The newest saved read-only check of this kit %s. Run check_readonly first and get VERDICT READY (or leave out --replug: "
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
-    say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in READ_ONLY_FORMS:
+        say("This is read-only (%s): nothing is written to the camera's memory or flash." % " + ".join(steps))
+    else:
+        say("This WRITES into the running camera's memory (not its firmware, not its settings).")
+    if a.what in LENSAF_FORMS:
+        say("Erlla Method 05 lens AF bypass (lens_af_bypass_fx2_v1, %s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % " + ".join(steps))
+    elif a.what in NRMENU_FORMS:
+        say("RAM-only Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_fx2_v1 v2 async, %s): OFFLINE-EMULATED ONLY — not yet tested on physical hardware." % " + ".join(steps))
+    if a.lens_af_bypass:
+        say("With --lens-af-bypass: Erlla Method 05 lens AF bypass (lens_af_bypass_fx2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).")
+    if a.nr_menu:
+        say("With --nr-menu: RAM-only Video NR menu + Custom Key + 2560p playback classifier (nrmenu_fx2_v1; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).")
     if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")

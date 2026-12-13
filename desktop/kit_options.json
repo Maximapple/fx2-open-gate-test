@@ -343,6 +343,41 @@
     "--si-hevc"
    ],
    "text": "Put back open_gate_5760x3840_si_hevc_test without a cold boot."
+  },
+  {
+   "name": "Lens AF bypass (Method 05)",
+   "args": [
+    "lens-af"
+   ],
+   "text": "Erlla Method 05 lens AF bypass (lens_af_bypass_fx2_v1, LA16): patches single cpapp-b.bin getter word 0xb377d8 in RAM so third-party / adapted lenses are not AF-filtered. Cold boot restores stock. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back lens AF bypass",
+   "args": [
+    "lens-af-putback"
+   ],
+   "text": "Put back Erlla Method 05 lens AF bypass (LA17) in cpapp-b.bin RAM without a cold boot. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Check Video NR menu (read-only)",
+   "args": [
+    "nrmenu-check"
+   ],
+   "text": "Read-only check of nrmenu_fx2_v1 Video NR native menu + Custom Key + 2560p playback classifier sites (NR36). Nothing is written. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Video NR menu + 2560p playback",
+   "args": [
+    "nrmenu"
+   ],
+   "text": "Apply Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_fx2_v1 v2 async, NR36/NR37): exposes Stock NR, NR Off, NR+LIM Off, 3DNR Off, Spatial Off in appFw.so RAM and enables 2560p playback classifiers. Cold boot restores stock. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Put back Video NR menu",
+   "args": [
+    "nrmenu-putback"
+   ],
+   "text": "Put back Video NR native menu + Custom Key + 2560p playback classifier (NR38) in appFw.so RAM without a cold boot. OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   }
  ],
  "choices": [
@@ -399,6 +434,22 @@
    ],
    "default": false,
    "text": "One more step after the screen step: MENU > Display Option > De-Squeeze Display with 3:2, 2:1, 2.25:1, 2.39:1, 2.55:1 (1.7x) and 1.33V / 1.5V / 1.6V / 1.7V for an anamorphic lens turned 90 degrees, in movie and on stills (one setting for both), on a custom key. It replaces Sony's Off / 1.3x / 2.0x: set Sony's to Off first (if it is on, the first choice sets it Off through Sony's own code, and that stays after a battery pull). With a put back: the menu is put back first (set it to 3:2 before). Only with the states and put backs that have the screen step (not the tests 1-7, not without the screen step). NOT YET RUN ON AN FX2."
+  },
+  {
+   "name": "Lens AF bypass (Method 05)",
+   "args": [
+    "--lens-af-bypass"
+   ],
+   "default": false,
+   "text": "With apply, putback, or open-gate apply/putback forms: also apply or put back Erlla Method 05 lens AF bypass (LA16 / LA17, cpapp-b.bin getter word 0xb377d8). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
+  },
+  {
+   "name": "Video NR menu + 2560p playback",
+   "args": [
+    "--nr-menu"
+   ],
+   "default": false,
+   "text": "With apply, putback, or open-gate apply/putback forms: also apply or put back RAM-only Video NR native menu + Custom Key + 2560p playback classifier (nrmenu_fx2_v1 v2 async: NR36/NR37 or NR38). OFFLINE-EMULATED ONLY — not yet tested on physical hardware."
   },
   {
    "name": "Viewfinder at 3:2",
