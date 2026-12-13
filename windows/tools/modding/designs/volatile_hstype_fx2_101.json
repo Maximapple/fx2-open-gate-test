@@ -1,0 +1,78 @@
+{
+ "design": "volatile_hstype_fx2_101",
+ "build": "fx2_101",
+ "camera": "ILME-FX2",
+ "title": "Volatile Movie-Only HsTypeToIndex (zero BKID 0x00030072 NVRAM write)",
+ "kind": "cpapp_text",
+ "artifact": "cpapp-b.bin",
+ "artifact_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
+ "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+ "summary": "Replaces the 16-byte CamShadow+0x10 (0x018f62e8 / BKID 0x00030072) load in cpapp-b.bin HsTypeToIndex (0x00509df8..0x00509ecc) at 0x00509e52..0x00509e62 with a volatile Movie-only branch (if is_movie == 1 && (hs_type == 2 || hs_type == 3) -> r1 = 4 -> idx = 4). Eliminates all NVRAM/flash writes while leaving Still, Movie HD, and stock fallback paths unchanged.",
+ "sites": [
+  {
+   "name": "H1",
+   "cp_address": "0x00509e52",
+   "old_hex": "46f2d822",
+   "new_hex": "01280ad1",
+   "note": "movw r2, #0x62d8 -> cmp r0, #1; bne #0x509e6c"
+  },
+  {
+   "name": "H2",
+   "cp_address": "0x00509e56",
+   "old_hex": "c0f28f12",
+   "new_hex": "b21e012a",
+   "note": "movt r2, #0x18f -> subs r2, r6, #2; cmp r2, #1"
+  },
+  {
+   "name": "H3",
+   "cp_address": "0x00509e5a",
+   "old_hex": "127c013a",
+   "new_hex": "98bf0421",
+   "note": "ldrb r2, [r2, #0x10]; subs r2, #1 -> it ls; movls r1, #4"
+  },
+  {
+   "name": "H4",
+   "cp_address": "0x00509e5e",
+   "old_hex": "d3b2022b",
+   "new_hex": "00f005b8",
+   "note": "uxtb r3, r2; cmp r3, #2 -> b.w #0x509e6c"
+  }
+ ],
+ "guards": [
+  {
+   "cp_address": "0x00509df8",
+   "bytes": "f0b503af4df804bd0e46b9681c461546",
+   "note": "HsTypeToIndex prologue anchor"
+  },
+  {
+   "cp_address": "0x00509e42",
+   "bytes": "02220221002c18bf0421002808bf1146",
+   "note": "pre-patch branch setup anchor"
+  },
+  {
+   "cp_address": "0x00509e62",
+   "bytes": "03d851b215a252f82110012804d1481e",
+   "note": "post-patch branch target + table lookup anchor"
+  },
+  {
+   "cp_address": "0x00509e74",
+   "bytes": "07d203201de001291ad0022905d10120",
+   "note": "tail index selection anchor"
+  },
+  {
+   "ram_address": "0x018f62e0",
+   "bytes": "0000000000000000",
+   "note": "CamShadow+0x08..0x0f stock zero guard"
+  },
+  {
+   "ram_address": "0x018f62e8",
+   "bytes": "00000000",
+   "note": "CamShadow+0x10 (BKID 0x00030072) must be stock 0x00000000"
+  },
+  {
+   "ram_address": "0x018f62ec",
+   "bytes": "00000000",
+   "note": "CamShadow+0x14 stock zero guard"
+  }
+ ]
+}

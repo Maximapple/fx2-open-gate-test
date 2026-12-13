@@ -1,0 +1,99 @@
+{
+ "design": "og57cp_volatile_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2",
+ "title": "5.7K Coprocessor Output Side (100% Volatile RAM-only, zero BKID 0x00030072 NVRAM write)",
+ "kind": "cpapp_text_and_ram",
+ "artifact": "cpapp-b.bin",
+ "artifact_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
+ "replaces": "og57cp_fx2_v3",
+ "status": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware",
+ "summary": "Drop-in volatile replacement for og57cp_fx2_v3: combines the 16-byte volatile Movie-only HsTypeToIndex .text patch (0x00509e52..0x00509e62) with the 4 RAM table words from og57cp_fx2_v3 while eliminating the 0x018f62e8 (BKID 0x00030072) NVRAM write.",
+ "sites": [
+  {
+   "name": "H1",
+   "cp_address": "0x00509e52",
+   "old_hex": "46f2d822",
+   "new_hex": "01280ad1"
+  },
+  {
+   "name": "H2",
+   "cp_address": "0x00509e56",
+   "old_hex": "c0f28f12",
+   "new_hex": "b21e012a"
+  },
+  {
+   "name": "H3",
+   "cp_address": "0x00509e5a",
+   "old_hex": "127c013a",
+   "new_hex": "98bf0421"
+  },
+  {
+   "name": "H4",
+   "cp_address": "0x00509e5e",
+   "old_hex": "d3b2022b",
+   "new_hex": "00f005b8"
+  },
+  {
+   "name": "R1",
+   "ram_address": "0x024b9c2c",
+   "old": "28bc4b02",
+   "new": "00bd4b02",
+   "note": "output record 0x446 key list -> key 0x5f2 unit"
+  },
+  {
+   "name": "R2",
+   "ram_address": "0x024b9c28",
+   "old": "46040000",
+   "new": "3f040000",
+   "note": "output memory id 0x446 -> 0x43f"
+  },
+  {
+   "name": "R3",
+   "ram_address": "0x018f60fc",
+   "old": "d9020000",
+   "new": "3f040000",
+   "note": "movie output memory id 0x2d9 -> 0x43f"
+  },
+  {
+   "name": "R4",
+   "ram_address": "0x018f60f8",
+   "old": "000f7008",
+   "new": "8016000f",
+   "note": "movie output size 3840x2160 -> 5760x3840"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x018f62e0",
+   "bytes": "0000000000000000",
+   "note": "CamShadow+0x08..0x0f stock zero guard"
+  },
+  {
+   "ram_address": "0x018f62e8",
+   "bytes": "00000000",
+   "note": "CamShadow+0x10 (BKID 0x00030072) strict untouched guard"
+  },
+  {
+   "ram_address": "0x018f62ec",
+   "bytes": "00000000",
+   "note": "CamShadow+0x14 stock zero guard"
+  },
+  {
+   "ram_address": "0x024b9c20",
+   "bytes": "4504000020bc4b02"
+  },
+  {
+   "ram_address": "0x024b9d00",
+   "bytes": "9804000000bd4b02"
+  },
+  {
+   "ram_address": "0x024bbd00",
+   "bytes": "f2050000ffffffff"
+  },
+  {
+   "ram_address": "0x018f60f0",
+   "bytes": "000f70083e040000"
+  }
+ ]
+}

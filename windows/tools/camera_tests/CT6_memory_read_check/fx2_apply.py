@@ -142,6 +142,10 @@ STEPS = {"apply": ("L13", "L5", "L16", "L19"), "putback": ("L20", "L17", "L6", "
          # headers at 5760x3840: its open_gate_apply_57 default) on the FX2: K5 (records for a 5760x3840 first scaler), K16 (four scaler units,
          # the 0x43f output buffer, the output size), K19 (the encoder side). The screen step is the 4K one (the picture is 3:2 either way)
          "og57": ("L13", "K5", "K16", "K19", "S16"), "putback-57": ("S17", "K20", "K17", "K6", "L14"),
+         # Volatile Movie-only HsTypeToIndex (zero BKID 0x00030072 NVRAM write; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+         "og57-vol": ("L13", "K5", "KV43", "K19", "S16"), "putback-57-vol": ("S17", "K20", "KV44", "K6", "L14"),
+         "og57si-vol": ("L13", "K5", "KV43", "K19", "G19", "S16"), "putback-57si-vol": ("S17", "G20", "K20", "KV44", "K6", "L14"),
+         "vol-hstype": ("VH41",), "vol-hstype-putback": ("VH42",),
          # XAVC S-I 4K as well (the A7 IV's ogfilesi2560_v1 / ogfilesi57_v1, one more encoder step on top of the HS/S one; 5.7K S-I works on an
          # A7 IV at 24p, F1014): issue 7 found S-I stopping REC at once with the 4K patch, because no S-I step was in it
          "og2560si": ("L13", "H5", "L16", "L19", "I19", "S16"), "og57si": ("L13", "K5", "K16", "K19", "G19", "S16"),
@@ -167,14 +171,14 @@ HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
 # changes XAVC S 4K 4:2:2 10-bit)
-HEVC25_FORMS = ("og2560", "og57", "og5760x4224", "og6144x3968", "og69",
-                "putback-2560", "putback-57", "putback-5760x4224", "putback-6144x3968", "putback-69")
+HEVC25_FORMS = ("og2560", "og57", "og57-vol", "og5760x4224", "og6144x3968", "og69",
+                "putback-2560", "putback-57", "putback-57-vol", "putback-5760x4224", "putback-6144x3968", "putback-69")
 # 2026-12-01: HEVC S-I (XAVC S-I 4K recorded as HEVC, I pictures only: the A7 IV's ogfilesih57p1_v1 ported, modding/OGSI_PORT.md): --si-hevc takes the place of the AVC
 # S-I encoder step in the S-I forms: O19 / O20 at 3840x2560 (ogfilesih2560p1_fx2_v1), R19 / R20 at 5760x3840 (ogfilesih57p1_fx2_v1). NOT YET RUN ON AN FX2.
 SI_HEVC = {"I19": "O19", "I20": "O20", "G19": "R19", "G20": "R20"}
-SI_HEVC_FORMS = ("og2560si", "og57si", "putback-2560si", "putback-57si")
-TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og2560si", "og57si") + tuple(BEYOND) + ("hevc25", "og69")
-SIZE_OF = {"og2560": "3840x2560", "og2560si": "3840x2560", "test7": "3840x2560", "og57": "5760x3840", "og57si": "5760x3840", "og69": "6912x2880",
+SI_HEVC_FORMS = ("og2560si", "og57si", "og57si-vol", "putback-2560si", "putback-57si", "putback-57si-vol")
+TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og57-vol", "og2560si", "og57si", "og57si-vol") + tuple(BEYOND) + ("hevc25", "og69")
+SIZE_OF = {"og2560": "3840x2560", "og2560si": "3840x2560", "test7": "3840x2560", "og57": "5760x3840", "og57-vol": "5760x3840", "og57si": "5760x3840", "og57si-vol": "5760x3840", "og69": "6912x2880",
            "og5760x4224": "5760x4224", "og6144x3968": "6144x3968", "og6144x4096": "6144x4096", "og6528x4224": "6528x4224",
            "og6528x4288": "6528x4288", "hevc25": "3840x2160"}
 NEWKIT = {
@@ -198,8 +202,10 @@ FOURTH = {"test5": "the taller first-scaler picture (4336x2560) with the stock o
           "og57": "5.7K: raw write buffer, the sensor side with a 5760x3840 first scaler, four scaler units with a 30.8 MB output buffer and the output size "
                   "5760x3840, the encoder side (300 Mbps on the 100M+ settings, I and P pictures only, MP4 headers 5760x3840), rear screen. Expected: "
                   "clips of 5760x3840 with real detail, as on the A7 IV (F906).",
+          "og57-vol": "5.7K (100% volatile RAM-only): as og57, using KV43 (og57cp_volatile_fx2_v1, Movie-only HsTypeToIndex .text patch) with zero BKID 0x00030072 NVRAM writes.",
           "og2560si": "og2560 plus XAVC S-I 4K (AVC intra 4:2:2 10-bit) at 3840x2560: one more encoder step on top of the HS/S one.",
-          "og57si": "og57 plus XAVC S-I 4K at 5760x3840: one more encoder step on top of the 5.7K one."}
+          "og57si": "og57 plus XAVC S-I 4K at 5760x3840: one more encoder step on top of the 5.7K one.",
+          "og57si-vol": "og57-vol plus XAVC S-I 4K at 5760x3840 (zero BKID 0x00030072 NVRAM writes)."}
 # fifth kit (2026-11-27): the PAL sensor-side steps (mode 0x880) that take the NTSC ones' place with --pal; test1's band design has none
 PAL_STEPS = {"L5": "Q5", "L6": "Q6", "H5": "P5", "H6": "P6", "K5": "J5", "K6": "J6", "C5": "CP5", "C6": "CP6"}     # (5.7K: K -> J; 6.9K: C -> CP)
 NO_PAL = ("test1",)
@@ -217,8 +223,10 @@ STATUS = {"test5": "Ran on an FX2: a steady picture (GitHub issue 5).",
           "og2560": "WORKS on FX2s set to NTSC (23.98p) and to PAL (25p): 3840x2560 files (GitHub issue 5).",
           "test7": "Not run on an FX2 (not needed: og2560 works).",
           "og57": "NOT YET RUN ON AN FX2: the A7 IV's 5.7K steps (they record 5760x3840 there), checked against the FX2's own code in emulation.",
+          "og57-vol": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (zero BKID 0x00030072 NVRAM writes).",
           "og2560si": "og2560 works on FX2s; its S-I step is NOT YET RUN on an FX2 (on the A7 IV only the 5.7K S-I step ran: it works, F1014).",
-          "og57si": "NOT YET RUN ON AN FX2 (5.7K S-I works on an A7 IV at 24p, F1014)."}
+          "og57si": "NOT YET RUN ON AN FX2 (5.7K S-I works on an A7 IV at 24p, F1014).",
+          "og57si-vol": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware (zero BKID 0x00030072 NVRAM writes)."}
 # what the 5.7K and S-I targets record, by family (on a PAL FX2, XAVC HS 4K is 50p only)
 TARGET_FORMATS = {"og57": {"NTSC": "XAVC HS 4K or XAVC S 4K", "PAL": "XAVC S 4K"},
                   "og2560si": {"NTSC": "XAVC HS 4K, XAVC S 4K or XAVC S-I 4K", "PAL": "XAVC S 4K or XAVC S-I 4K"},
@@ -655,7 +663,7 @@ def main():
     MOVIE = MOVIE_BY[family]
     if a.no_screen and a.what not in ("apply", "putback"):
         raise SystemExit("--no-screen goes with apply or putback. Nothing was sent.")
-    if a.no_meta and a.what not in ("apply", "og2560", "og57", "og2560si", "og57si", "og69", "putback-69"):
+    if a.no_meta and a.what not in ("apply", "og2560", "og57", "og57-vol", "og2560si", "og57si", "og57si-vol", "og69", "putback-69"):
         raise SystemExit("--no-meta goes with apply, og2560, og57, their S-I forms and og69 (L20 / K20 put back either encoder step; og69's put back needs --no-meta too "
                          "when it was applied with it). Nothing was sent.")
     if a.no_meta:                                    # the encoder step without the MP4 header size: N19 for 4K, M19 for 5.7K, CF19 (the classic step) for 6.9K
@@ -684,7 +692,7 @@ def main():
             raise SystemExit("--dsq-menu goes with a form that has the screen step S16 (apply, screen, squeeze, og2560, og57, og2560si, og57si) or "
                              "its put back S17 (putback, screen-putback, putback-2560, putback-57 and the S-I put backs), not with --no-screen: the "
                              "menu drives the preview lines S16 sets up. Nothing was sent.")
-    applying = a.what in ("apply", "screen") + TESTS
+    applying = a.what in ("apply", "screen", "vol-hstype") + TESTS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -726,9 +734,9 @@ def main():
     elif a.what in FOURTH:
         say("This is %s of the fourth kit (%s)." % (a.what, " + ".join(steps)))
         say("  %s" % FOURTH[a.what])
-        if a.what in ("og57", "og57si"):
-            say("  Why it should run: the FX2 hands its second scaler at least the output size; K5's records deliver 5760x3840 and K16's output is")
-            say("  5760x3840, so the two agree (emulated, NTSC and PAL). The 27.6 MB output picture gets id 0x43f, which K16 makes a 30.8 MB unit.")
+        if a.what in ("og57", "og57-vol", "og57si", "og57si-vol"):
+            say("  Why it should run: the FX2 hands its second scaler at least the output size; K5's records deliver 5760x3840 and %s's output is" % ("KV43" if "vol" in a.what else "K16"))
+            say("  5760x3840, so the two agree (emulated, NTSC and PAL). The 27.6 MB output picture gets id 0x43f, which %s makes a 30.8 MB unit." % ("KV43" if "vol" in a.what else "K16"))
             say("  300 Mbps on the 100M and higher record settings: use a V90 SD card or CFexpress Type A. The lower settings keep their bit rate.")
         else:
             say("  Why: with the output size 3840x2560 the FX2 hands its second scaler a first-scaler size of 4336x2560, and the earlier sensor step (L5)")
@@ -749,6 +757,11 @@ def main():
         say("  A restart is possible and harmless (the patch is gone after it). Each step writes nothing unless its bytes are exactly the stock bytes.")
         if a.what == "squeeze":
             say("  (squeeze works on FX2s, NTSC with L5 and PAL with Q5, GitHub issues 1 and 5.)")
+    elif a.what == "vol-hstype":
+        say("This is vol-hstype (VH41): 16-byte volatile Movie-only HsTypeToIndex .text patch with ZERO BKID 0x00030072 NVRAM writes.")
+        say("  OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Writes nothing unless code anchors and 0x018f62e8==0 match.")
+    elif a.what == "vol-hstype-putback":
+        say("This is vol-hstype-putback (VH42): puts back the 16-byte stock HsTypeToIndex instruction sequence.")
     elif applying:
         say("On the FX2 this state CRASHES on MOVIE entry (2026-11-25 and 2026-11-26: a forced exception and a restart to stock). The first failing")
         say("  step is L16 after L5. Use open_gate_squeezed (works) or the fourth kit's open_gate_3840x2560_test instead.")

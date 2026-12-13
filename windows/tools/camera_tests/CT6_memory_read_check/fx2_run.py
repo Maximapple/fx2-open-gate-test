@@ -201,10 +201,16 @@ WRITE_STEPS.update({
     "C20": ("libJit_fx2_C20.so", "49e4cd5b9ff42a32f34a3f2cb17975e2a989253b547aed61bbe87f549e289371", "put back the encoder-side design ogfile69r300m1_fx2_v4"),
     "CF19": ("libJit_fx2_CF19.so", "0b922028feb763803ec9e3325031369b8d2cac25c894b464f4e323507767d10d", "apply the classic encoder-side design ogfile69_fx2_v1 for 6.9K (205 + 4 sites: the A7 IV's ogfile69_v1 that recorded on an A7 IV, F908; the menu's bit rate, B pictures, MP4 headers 3840x2160)"),
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
+    # Volatile Movie-only HsTypeToIndex (zero BKID 0x00030072 NVRAM write; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)
+    "VH41": ("libJit_fx2_VH41.so", "e7c0145d0b5304746033b4550ef5789e8846ce8fc1830e1daf7a4dc06cf63419", "OFFLINE-EMULATED ONLY — not yet tested on physical hardware: apply volatile Movie-only HsTypeToIndex (.text patch at 0x00509e52..0x00509e62; zero BKID 0x00030072 NVRAM write)"),
+    "VH42": ("libJit_fx2_VH42.so", "0cfba6d91d769c8f95e116c4b2e23171e0fc8a20ee9512d809bdfaf05bbd2c4a", "OFFLINE-EMULATED ONLY — not yet tested on physical hardware: put back stock HsTypeToIndex (.text at 0x00509e52..0x00509e62)"),
+    "KV43": ("libJit_fx2_KV43.so", "5313a0cc8d0045b1d74c81473591b96b471eb6fcd6856d00219aa749cb1e1558", "OFFLINE-EMULATED ONLY — not yet tested on physical hardware: apply volatile 5.7K output side og57cp_volatile_fx2_v1 (four scaler units + Movie-only HsTypeToIndex; zero BKID 0x00030072 NVRAM write)"),
+    "KV44": ("libJit_fx2_KV44.so", "2c0a4f33b940a5fc2efe2681cc6f19c8336fc75ffd8a57fc1c1514e83a7375b4", "OFFLINE-EMULATED ONLY — not yet tested on physical hardware: put back volatile 5.7K output side og57cp_volatile_fx2_v1 (four scaler units + stock HsTypeToIndex)"),
 })
 
+_VOL_BASES = {"VH": 6000, "KV": 6100}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: (_VOL_BASES[k[:2]] if k[:2] in _VOL_BASES else {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records

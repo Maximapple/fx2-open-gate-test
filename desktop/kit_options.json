@@ -154,6 +154,34 @@
    "text": "Put back the 5760x3840 (5.7K) state without a cold boot: screen, encoder side, output side, sensor step, raw write buffer (NTSC or PAL as the newest check reads it)."
   },
   {
+   "name": "5.7K volatile (zero NVRAM write)",
+   "args": [
+    "og57-vol"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. 5.7K (5760x3840) using KV43 (og57cp_volatile_fx2_v1): Movie-only HsTypeToIndex .text patch with ZERO BKID 0x00030072 NVRAM writes (0x018f62e8 stays stock 0)."
+  },
+  {
+   "name": "Put back 5.7K volatile",
+   "args": [
+    "putback-57-vol"
+   ],
+   "text": "Put back the volatile 5.7K state (og57-vol) without a cold boot (KV44)."
+  },
+  {
+   "name": "Volatile HsTypeToIndex (.text only)",
+   "args": [
+    "vol-hstype"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Standalone 16-byte volatile Movie-only HsTypeToIndex .text patch (VH41, zero BKID 0x00030072 NVRAM write)."
+  },
+  {
+   "name": "Put back volatile HsTypeToIndex",
+   "args": [
+    "vol-hstype-putback"
+   ],
+   "text": "Put back the standalone volatile HsTypeToIndex .text patch (VH42)."
+  },
+  {
    "name": "3840 x 2560 + XAVC S-I 4K test",
    "args": [
     "og2560si"
