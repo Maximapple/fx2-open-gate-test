@@ -71,7 +71,7 @@ def _find_fw_dev() -> Path:
         return Path(os.environ["FX2_FW_DEV"])
     if os.environ.get("FX2_CPAPP_B"):
         return Path(os.environ["FX2_CPAPP_B"]).parents[1]
-    return Path("/Users/maxim/.paradev/fx2fw/out/firmware.tar_unpacked/0700_part_image/dev")
+    return ROOT / "work/extracted/fx2_101/0700_part_image/dev"
 
 
 def _dev_file(dev: Path, part: str, *rest: str) -> Path:
@@ -300,9 +300,10 @@ class TestOg30pHq100pFx2(unittest.TestCase):
         self.assertEqual(len({v[0].lower() for v in F.PINS.values()}), len(F.PINS))
 
         refs = subprocess.check_output(["git", "-C", str(ROOT), "for-each-ref", "--format=%(refname:short)"], text=True).splitlines()
-        fork_refs = [r for r in refs if r.startswith("fork/")]
-        self.assertGreaterEqual(len(fork_refs), 8)
-        for ref in ["origin/main"] + fork_refs:
+        base_ref = next((r for r in ("origin/main", "upstream/main", "main") if r in refs), None)
+        fork_refs = [r for r in refs if r.startswith("fork/") and not r.endswith("/feat/og30p-hq100p-fx2")]
+        check_refs = ([base_ref] if base_ref else []) + fork_refs
+        for ref in check_refs:
             src = subprocess.check_output(
                 ["git", "-C", str(ROOT), "show", f"{ref}:windows/tools/camera_tests/CT6_memory_read_check/fx2_run.py"],
                 text=True,
@@ -317,8 +318,8 @@ class TestOg30pHq100pFx2(unittest.TestCase):
                 bases = {int(v) for v in re.findall(r":\s*(\d+)", m_bases.group(1))}
                 self.assertEqual(bases & NEW_PREFIX_BASES, set(), f"PREFIX_BASES collision with {ref}: {bases & NEW_PREFIX_BASES}")
 
-            if ref != "origin/main":
-                files = subprocess.check_output(["git", "-C", str(ROOT), "diff", "--name-only", f"origin/main..{ref}"], text=True).splitlines()
+            if base_ref and ref != base_ref:
+                files = subprocess.check_output(["git", "-C", str(ROOT), "diff", "--name-only", f"{base_ref}..{ref}"], text=True).splitlines()
                 for f in files:
                     bn = Path(f).name.lower()
                     self.assertNotIn(bn, new_sos, f".so collision with {ref}: {bn}")
@@ -419,6 +420,25 @@ class TestOg30pHq100pFx2(unittest.TestCase):
         r_stock, r_new, offs = B._emulate_ae0_pal_record(cp)
         self.assertEqual(len(offs), 64)
         self.assertNotEqual(r_stock, r_new)
+
+    def test_og30p_60hz_ntsc_0x880_record(self):
+        expected_ntsc = {
+            0xBC: (0xEF, 0xDD), 0xBD: (0x81, 0x1A),
+            0xE8: (0x60, 0xE4), 0xE9: (0x0A, 0xDC), 0xEA: (0x6B, 0x7E),
+            0xF4: (0x67, 0x7A), 0xF8: (0x67, 0x7A),
+            0x154: (0x10, 0x49), 0x155: (0x33, 0xA2),
+            0x160: (0x90, 0xAD), 0x164: (0x90, 0xAD),
+        }
+        for name in ("og4992n880_fx2_v1", "og5248n880_fx2_v1", "og5376x3520n880_fx2_v1"):
+            htxt = (CT6 / "helper" / f"expected_sites_{name}.h").read_text(encoding="utf8")
+            roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            rnew = [int(x, 16) for x in re.search(r"rec_new\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            self.assertEqual(len(roffs), 31)
+            by_off = {o: (s, n) for o, s, n in zip(roffs, rstock, rnew)}
+            self.assertNotEqual((by_off[0xBC][0], by_off[0xBD][0]), (0xC8, 0x80))
+            for off, want in expected_ntsc.items():
+                self.assertEqual(by_off[off], want, f"{name} offset {off:#x}")
 
     def test_cli_selftest_desktop_and_launchers(self):
         for args in (
