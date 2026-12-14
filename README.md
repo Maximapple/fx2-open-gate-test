@@ -151,7 +151,7 @@ On an FX2 the same way of sending has worked before: `fx2_batch.py` (a contribut
 
 ### Desktop window (Windows and macOS)
 
-A window with this kit's write launchers and their options as buttons and boxes: `windows/open_gate_window.cmd` or `macos/open_gate_window.command`, after the setup script. It runs the same script as the launchers, and shows the command line it runs. The firmware version and YES questions come up as dialogs. On a Mac it asks for your password for the apply, as the .command launchers do. **Self-test** and **Dry run** send nothing. See `desktop/README.md`, which also explains how to build a packaged app. There is no Linux window: `linux/` here is the Raspberry Pi dongle.
+A window with this kit's write launchers and their options as buttons and boxes: `windows/open_gate_window.cmd` or `macos/open_gate_window.command`, after the setup script. It runs the same script as the launchers, and shows the command line it runs. The firmware version and YES questions come up as dialogs. On a Mac it asks for your password for the apply, as the .command launchers do, but only once while the window is open (or never, with the "Remember my password in the login Keychain" box). The firmware version can be typed in the window, a box passes `-y` so you don't have to type YES (the popup confirms instead), and the window remembers all your picks for next time. On the command line, `-y` (or `--yes`) skips typing YES in the same way, and `--firmware VERSION` passes the firmware version. **Self-test** and **Dry run** send nothing. See `desktop/README.md`, which also explains how to build a packaged app. There is no Linux window: `linux/` here is the Raspberry Pi dongle.
 
 ## The read-only steps
 

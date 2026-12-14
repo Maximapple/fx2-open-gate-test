@@ -18,7 +18,7 @@
   either, the newest saved check says it (fx2read_v5 reads it from the camera's records), or the script asks.
   add --dsq-menu to a form with the screen step (apply, screen, squeeze, og2560, og57, og2560si, og57si) for the De-Squeeze Display menu
   (below), or to a put back with the screen step's put back, to put the menu back first (2026-11-29)
-  every form also takes --selftest, --replug, --movie-check (below)
+  every form also takes --firmware VERSION, -y / --yes, --selftest, --replug, --movie-check (below)
 
 ONE USB CONNECTION (since 2026-11-29). Every step of a form goes to the camera in ONE service session, as fx2_batch.py (a contributor's,
 which ran on an FX2) sends its plans: one wait for the camera as a USB drive, then each pinned library in turn, each through the runner's
@@ -580,6 +580,9 @@ def menu_hint(k):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=sorted(STEPS))
+    ap.add_argument("-y", "--yes", action="store_true", help="confirmed already: do not ask to type YES before sending (every other check still runs)")
+    ap.add_argument("--firmware", metavar="VERSION", help="the firmware version the camera shows (Menu > Setup > Version), "
+                                                         "so the script does not ask; it must be %s or nothing is sent" % FIRMWARE)
     ap.add_argument("--dry-run", action="store_true", help="show the steps and what each would send; nothing is sent")
     ap.add_argument("--no-screen", action="store_true", help="with apply or putback: only the four open-gate steps, without the screen step")
     ap.add_argument("--no-movie-check", "--no-movie-session", dest="no_movie_check", action="store_true",
@@ -777,9 +780,14 @@ def main():
         say("Before you go on: a charged battery, and the switch on %s." % STILL)
     if sys.platform == "darwin":
         say("On a Mac: quit Lightroom, Photos and Image Capture first. They take hold of the camera's card (Lightroom froze an FX2 on 'Accessing').")
-    if input("Firmware version in the camera's menu: ").strip() != FIRMWARE:
+    shown = a.firmware if a.firmware is not None else input("Firmware version in the camera's menu: ")
+    if a.firmware is not None:
+        say("Firmware version the camera shows (--firmware): %s" % shown.strip())
+    if shown.strip() != FIRMWARE:
         raise SystemExit("Not %s. Nothing was sent." % FIRMWARE)
-    if input("Type YES to write to the camera's memory: ").strip() != "YES":
+    if a.yes:
+        say("Confirmed on the command line (-y): writing to the camera's memory.")
+    elif input("Type YES to write to the camera's memory: ").strip() != "YES":
         raise SystemExit("Not confirmed. Nothing was sent.")
     if not a.replug:
         one_session_apply(a.what, plan, applying, family if by_family else None)
