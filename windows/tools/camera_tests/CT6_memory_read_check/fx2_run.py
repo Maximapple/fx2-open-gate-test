@@ -209,9 +209,11 @@ def step_prefix(key):
 
 
 # Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
-#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via P5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
+#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via NT5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
 #   - hq100p: PAL 1080p 100p 12-bit HQ readout ae0c8pal_fx2_v1 (HQ5/HQ6) + AVC High 4:2:2 10-bit 100M hd100pal422_fx2_v2 (HQ19/HQ20).
 WRITE_STEPS.update({
+    "NT5": ("libJit_fx2_NT5.so", "169423d24c955cef52c70c83c4442552192b36c1568edfcad0bb3e6d13ddfe86", "apply ogh2560880n_fx2_v1 (3840x2560 7K-readout mode 0x880 60 Hz NTSC stored record; OFFLINE-EMULATED ONLY)"),
+    "NT6": ("libJit_fx2_NT6.so", "52ae06ebbd24664dd8b9d82f49774d5d529b9990eaf784cd31ab8168c21c537f", "put back ogh2560880n_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NT19": ("libJit_fx2_NT19.so", "f51bf05ebfe297ff664093c31326bd73ae8f31669cba0ddb313e7fffd7ad7623", "apply ogfile2560_hs_s_30_fx2_v1 (3840x2560 XAVC HS/S 4K including 29.97p, MP4 headers 3840x2560; OFFLINE-EMULATED ONLY)"),
     "NT20": ("libJit_fx2_NT20.so", "6f2d27f5c6b9e6e7832af63733225988b8c9ffeae7a6fb5e01af7afb716dab15", "put back ogfile2560_hs_s_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NA5": ("libJit_fx2_NA5.so", "62cf70cd337923f2bbbc2482aebdbfaf8e07af7280b4de17586689831bf5c747", "apply og4992n880_fx2_v1 (4992x3328 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),

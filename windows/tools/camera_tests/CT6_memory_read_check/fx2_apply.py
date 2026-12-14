@@ -164,10 +164,10 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
 # Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
-#   - og30p: NTSC 29.97p 7K-readout open gate in drive mode 0x880 (3840x2560 via P5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
+#   - og30p: NTSC 29.97p 7K-readout open gate in drive mode 0x880 (3840x2560 via NT5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
 #   - hq100p: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_fx2_v1, HQ5/HQ6) + AVC High 4:2:2 10-bit 100M (hd100pal422_fx2_v2, HQ19/HQ20).
-STEPS["og30p2560"] = ("L13", "P5", "L16", "NT19", "S16")
-STEPS["putback-30p2560"] = ("S17", "NT20", "L17", "P6", "L14")
+STEPS["og30p2560"] = ("L13", "NT5", "L16", "NT19", "S16")
+STEPS["putback-30p2560"] = ("S17", "NT20", "L17", "NT6", "L14")
 STEPS["og30p4992"] = ("L13", "NA5", "NA16", "NA19", "S16")
 STEPS["putback-30p4992"] = ("S17", "NA20", "NA17", "NA6", "L14")
 STEPS["og30p5248"] = ("L13", "NB5", "NB16", "NB19", "S16")

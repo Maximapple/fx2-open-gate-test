@@ -41,7 +41,7 @@ REC_LEN = 0x170
 MODE_COUNT = 32
 
 NEW_STEPS = (
-    "NT19", "NT20",
+    "NT5", "NT6", "NT19", "NT20",
     "NA5", "NA6", "NA16", "NA17", "NA19", "NA20",
     "NB5", "NB6", "NB16", "NB17", "NB19", "NB20",
     "NC5", "NC6", "NC16", "NC17", "NC19", "NC20",
@@ -49,13 +49,14 @@ NEW_STEPS = (
 )
 NEW_PREFIX_BASES = {3600, 3700, 3800, 4000, 4400}
 NEW_DESIGNS = (
-    "ogfile2560_hs_s_30_fx2_v1",
+    "ogh2560880n_fx2_v1", "ogfile2560_hs_s_30_fx2_v1",
     "og4992n880_fx2_v1", "og4992cp_fx2_v1", "ogfile4992_30_fx2_v1",
     "og5248n880_fx2_v1", "og5248cp_fx2_v1", "ogfile5248_30_fx2_v1",
     "og5376x3520n880_fx2_v1", "og5376x3520cp_fx2_v1", "ogfile5376x3520_30_fx2_v1",
     "ae0c8pal_fx2_v1", "hd100pal422_fx2_v2",
 )
 STEP_TO_DESIGN = {
+    "NT5": "ogh2560880n_fx2_v1", "NT6": "ogh2560880n_fx2_v1",
     "NA5": "og4992n880_fx2_v1", "NA6": "og4992n880_fx2_v1",
     "NB5": "og5248n880_fx2_v1", "NB6": "og5248n880_fx2_v1",
     "NC5": "og5376x3520n880_fx2_v1", "NC6": "og5376x3520n880_fx2_v1",
@@ -327,13 +328,18 @@ class TestOg30pHq100pFx2(unittest.TestCase):
                         self.assertNotIn(bn[:-5], new_designs, f"design collision with {ref}: {bn}")
 
     def test_unicorn_sensor_and_cp_libraries(self):
+        sys.path.insert(0, str(ROOT / "windows/tools/modding/fx2"))
+        import build_og30p_hq100p_fx2 as B  # noqa: E402
         dev = _find_fw_dev()
         cp = _dev_file(dev, "nflasha8", "cpapp-b.bin").read_bytes()
         ids = struct.unpack_from(f"<{MODE_COUNT}I", cp, IDS_VA - CP_BASE)
         idx_880 = ids.index(0x880)
         idx_ae0 = ids.index(0xAE0)
+        rec880_ntsc_stock = B._emulate_record(cp, 0x880, [], pal=False)[0]
+        rec880_pal_stock = B._emulate_record(cp, 0x880, [], pal=True)[0]
+        rec_ae0_pal_stock = B._emulate_ae0_pal_record(cp)[0]
 
-        def make_cp_ram():
+        def make_cp_ram(pal_880: bool = False):
             ram: dict[int, bytearray] = {}
             for off in range(0, len(cp), 4096):
                 ram[CP_BASE + off] = bytearray(cp[off:off + 4096].ljust(4096, b"\0"))
@@ -345,18 +351,16 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             p_obj = obj & ~0xFFF
             ram.setdefault(p_obj, bytearray(4096))
             struct.pack_into("<6I", ram[p_obj], obj & 0xFFF, VTABLE_VA, MODE_COUNT, IDS_VA, 0, RECS_VA, 0xE9452C)
-            for mode_idx, hdr_name in ((idx_880, "og4992n880_fx2_v1"), (idx_ae0, "ae0c8pal_fx2_v1")):
-                htxt = (CT6 / "helper" / f"expected_sites_{hdr_name}.h").read_text(encoding="utf8")
-                roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
-                rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
+            rec_880 = rec880_pal_stock if pal_880 else rec880_ntsc_stock
+            for mode_idx, full_rec in ((idx_880, rec_880), (idx_ae0, rec_ae0_pal_stock)):
                 rec_addr = RECS_VA + mode_idx * REC_LEN
-                for o, b in zip(roffs, rstock):
+                for o, b in enumerate(full_rec):
                     a = rec_addr + o
                     ram.setdefault(a & ~0xFFF, bytearray(4096))[a & 0xFFF] = b
             return ram
 
-        for s5, s6 in (("NA5", "NA6"), ("NB5", "NB6"), ("NC5", "NC6"), ("HQ5", "HQ6")):
-            ram = make_cp_ram()
+        for s5, s6 in (("NT5", "NT6"), ("NA5", "NA6"), ("NB5", "NB6"), ("NC5", "NC6"), ("HQ5", "HQ6")):
+            ram = make_cp_ram(pal_880=False)
             out, st = _run_elf(F.S3 / F.PINS[s5][0], cp_ram=ram)
             self.assertIn("DONE:", out, f"{s5} failed: {out}")
             self.assertGreater(st["dma_writes"], 0)
@@ -365,12 +369,27 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             self.assertEqual(st2["dma_writes"], 0)
             out3, _ = _run_elf(F.S3 / F.PINS[s6][0], cp_ram=ram)
             self.assertIn("DONE:", out3)
+            if s5 in ("NT5", "NA5", "NB5", "NC5"):
+                rec_addr = RECS_VA + idx_880 * REC_LEN
+                got_rec = bytes(ram[(rec_addr + o) & ~0xFFF][(rec_addr + o) & 0xFFF] for o in range(REC_LEN))
+                self.assertEqual(got_rec, rec880_ntsc_stock, f"{s6} did not restore full 368-byte 60 Hz stock record")
             d = json.loads((DESIGNS / f"{STEP_TO_DESIGN[s5]}.json").read_text(encoding="utf8"))
             a0 = int(d["patches"][0]["addr"], 16)
             ram[a0 & ~0xFFF][a0 & 0xFFF] ^= 0xFF
             out4, st4 = _run_elf(F.S3 / F.PINS[s5][0], cp_ram=ram)
             self.assertIn("!!", out4)
             self.assertEqual(st4["dma_writes"], 0)
+
+        for step_key in ("NT5", "NT6", "NA5", "NA6", "NB5", "NB6", "NC5", "NC6"):
+            ram_pal = make_cp_ram(pal_880=True)
+            out_r, st_r = _run_elf(F.S3 / F.PINS[step_key][0], cp_ram=ram_pal)
+            self.assertIn("!!", out_r, f"{step_key} should refuse on 50 Hz PAL record: {out_r}")
+            self.assertEqual(st_r["dma_writes"], 0)
+
+        ram_ntsc = make_cp_ram(pal_880=False)
+        out_p5, st_p5 = _run_elf(F.S3 / F.PINS["P5"][0], cp_ram=ram_ntsc)
+        self.assertIn("!!", out_p5, f"PAL P5 should refuse on 60 Hz NTSC record: {out_p5}")
+        self.assertEqual(st_p5["dma_writes"], 0)
 
         for s16, s17 in (("NA16", "NA17"), ("NB16", "NB17"), ("NC16", "NC17")):
             d = json.loads((DESIGNS / f"{STEP_TO_DESIGN[s16]}.json").read_text(encoding="utf8"))
@@ -429,7 +448,7 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             0x154: (0x10, 0x49), 0x155: (0x33, 0xA2),
             0x160: (0x90, 0xAD), 0x164: (0x90, 0xAD),
         }
-        for name in ("og4992n880_fx2_v1", "og5248n880_fx2_v1", "og5376x3520n880_fx2_v1"):
+        for name in ("ogh2560880n_fx2_v1", "og4992n880_fx2_v1", "og5248n880_fx2_v1", "og5376x3520n880_fx2_v1"):
             htxt = (CT6 / "helper" / f"expected_sites_{name}.h").read_text(encoding="utf8")
             roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
             rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
