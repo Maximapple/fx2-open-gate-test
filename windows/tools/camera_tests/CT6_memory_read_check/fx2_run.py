@@ -208,12 +208,16 @@ def step_prefix(key):
     return m.group(1) if m else key[0]
 
 
-# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
-#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via NT5/L16/NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
+# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware, except NT5 failed at REC on FX2 1.01 2026-12-14):
+#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via NT5/NH5/NK5+L16+NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
 #   - hq100p: PAL 1080p 100p 12-bit HQ readout ae0c8pal_fx2_v1 (HQ5/HQ6) + AVC High 4:2:2 10-bit 100M hd100pal422_fx2_v2 (HQ19/HQ20).
 WRITE_STEPS.update({
-    "NT5": ("libJit_fx2_NT5.so", "169423d24c955cef52c70c83c4442552192b36c1568edfcad0bb3e6d13ddfe86", "apply ogh2560880n_fx2_v1 (3840x2560 7K-readout mode 0x880 60 Hz NTSC stored record; OFFLINE-EMULATED ONLY)"),
-    "NT6": ("libJit_fx2_NT6.so", "52ae06ebbd24664dd8b9d82f49774d5d529b9990eaf784cd31ab8168c21c537f", "put back ogh2560880n_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NT5": ("libJit_fx2_NT5.so", "169423d24c955cef52c70c83c4442552192b36c1568edfcad0bb3e6d13ddfe86", "apply ogh2560880n_fx2_v1 (3840x2560 7K-readout mode 0x880 60 Hz NTSC stored record; crashed at REC on FX2 1.01)"),
+    "NT6": ("libJit_fx2_NT6.so", "52ae06ebbd24664dd8b9d82f49774d5d529b9990eaf784cd31ab8168c21c537f", "put back ogh2560880n_fx2_v1"),
+    "NH5": ("libJit_fx2_NH5.so", "a16a29c9ff27eea8501f02f21dea412686f9eba2e49a72b55bebfe841fac55c0", "apply ogh2560880h488_fx2_v1 (3840x2560 mode 0x880 HMAX=488/VMAX=2460 candidate; OFFLINE-EMULATED ONLY)"),
+    "NH6": ("libJit_fx2_NH6.so", "3edf4c35b1ad80ecb8a715a3af099e0985c27b87799dcbb5c94d1d0708c217bc", "put back ogh2560880h488_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NK5": ("libJit_fx2_NK5.so", "0454cdeb1ecd2c96fd8accff7643a6437e75a6e1127d273f71de4cffb023d778", "apply ogh2560880h480_fx2_v1 (3840x2560 mode 0x880 HMAX=480/VMAX=2500 candidate; OFFLINE-EMULATED ONLY)"),
+    "NK6": ("libJit_fx2_NK6.so", "571908f62f9957958fc3af9c24e9dfe11cf68d32df6aa025d19e73a47b84119c", "put back ogh2560880h480_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NT19": ("libJit_fx2_NT19.so", "f51bf05ebfe297ff664093c31326bd73ae8f31669cba0ddb313e7fffd7ad7623", "apply ogfile2560_hs_s_30_fx2_v1 (3840x2560 XAVC HS/S 4K including 29.97p, MP4 headers 3840x2560; OFFLINE-EMULATED ONLY)"),
     "NT20": ("libJit_fx2_NT20.so", "6f2d27f5c6b9e6e7832af63733225988b8c9ffeae7a6fb5e01af7afb716dab15", "put back ogfile2560_hs_s_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NA5": ("libJit_fx2_NA5.so", "62cf70cd337923f2bbbc2482aebdbfaf8e07af7280b4de17586689831bf5c747", "apply og4992n880_fx2_v1 (4992x3328 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
@@ -240,7 +244,7 @@ WRITE_STEPS.update({
     "HQ20": ("libJit_fx2_HQ20.so", "dc6c8de661e8e0129cdc653f0813acd9d10a4a5b03fec50130ef9e713d726e86", "put back hd100pal422_fx2_v2 (OFFLINE-EMULATED ONLY)"),
 })
 
-PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "NT": 3600, "NA": 3700, "NB": 3800, "NC": 4000, "R": 4100, "O": 4200, "C": 4300, "HQ": 4400}
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "NT": 3600, "NA": 3700, "NB": 3800, "NC": 4000, "R": 4100, "O": 4200, "C": 4300, "HQ": 4400, "NH": 4500, "NK": 4600}
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
 LEVELS.update({k: PREFIX_BASES.get(step_prefix(k), PREFIX_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})

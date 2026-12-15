@@ -41,15 +41,15 @@ REC_LEN = 0x170
 MODE_COUNT = 32
 
 NEW_STEPS = (
-    "NT5", "NT6", "NT19", "NT20",
+    "NT5", "NT6", "NH5", "NH6", "NK5", "NK6", "NT19", "NT20",
     "NA5", "NA6", "NA16", "NA17", "NA19", "NA20",
     "NB5", "NB6", "NB16", "NB17", "NB19", "NB20",
     "NC5", "NC6", "NC16", "NC17", "NC19", "NC20",
     "HQ5", "HQ6", "HQ19", "HQ20",
 )
-NEW_PREFIX_BASES = {3600, 3700, 3800, 4000, 4400}
+NEW_PREFIX_BASES = {3600, 3700, 3800, 4000, 4400, 4500, 4600}
 NEW_DESIGNS = (
-    "ogh2560880n_fx2_v1", "ogfile2560_hs_s_30_fx2_v1",
+    "ogh2560880n_fx2_v1", "ogh2560880h488_fx2_v1", "ogh2560880h480_fx2_v1", "ogfile2560_hs_s_30_fx2_v1",
     "og4992n880_fx2_v1", "og4992cp_fx2_v1", "ogfile4992_30_fx2_v1",
     "og5248n880_fx2_v1", "og5248cp_fx2_v1", "ogfile5248_30_fx2_v1",
     "og5376x3520n880_fx2_v1", "og5376x3520cp_fx2_v1", "ogfile5376x3520_30_fx2_v1",
@@ -57,6 +57,8 @@ NEW_DESIGNS = (
 )
 STEP_TO_DESIGN = {
     "NT5": "ogh2560880n_fx2_v1", "NT6": "ogh2560880n_fx2_v1",
+    "NH5": "ogh2560880h488_fx2_v1", "NH6": "ogh2560880h488_fx2_v1",
+    "NK5": "ogh2560880h480_fx2_v1", "NK6": "ogh2560880h480_fx2_v1",
     "NA5": "og4992n880_fx2_v1", "NA6": "og4992n880_fx2_v1",
     "NB5": "og5248n880_fx2_v1", "NB6": "og5248n880_fx2_v1",
     "NC5": "og5376x3520n880_fx2_v1", "NC6": "og5376x3520n880_fx2_v1",
@@ -359,20 +361,25 @@ class TestOg30pHq100pFx2(unittest.TestCase):
                     ram.setdefault(a & ~0xFFF, bytearray(4096))[a & 0xFFF] = b
             return ram
 
-        for s5, s6 in (("NT5", "NT6"), ("NA5", "NA6"), ("NB5", "NB6"), ("NC5", "NC6"), ("HQ5", "HQ6")):
+        for s5, s6 in (("NT5", "NT6"), ("NH5", "NH6"), ("NK5", "NK6"), ("NA5", "NA6"), ("NB5", "NB6"), ("NC5", "NC6"), ("HQ5", "HQ6")):
             ram = make_cp_ram(pal_880=False)
             out, st = _run_elf(F.S3 / F.PINS[s5][0], cp_ram=ram)
             self.assertIn("DONE:", out, f"{s5} failed: {out}")
+            if s5 in ("NH5", "NK5"):
+                self.assertIn("all 15 sites hold the target bytes", out)
             self.assertGreater(st["dma_writes"], 0)
             out2, st2 = _run_elf(F.S3 / F.PINS[s5][0], cp_ram=ram)
             self.assertIn("NOTHING TO DO:", out2)
             self.assertEqual(st2["dma_writes"], 0)
             out3, _ = _run_elf(F.S3 / F.PINS[s6][0], cp_ram=ram)
             self.assertIn("DONE:", out3)
-            if s5 in ("NT5", "NA5", "NB5", "NC5"):
+            if s5 in ("NT5", "NH5", "NK5", "NA5", "NB5", "NC5"):
                 rec_addr = RECS_VA + idx_880 * REC_LEN
                 got_rec = bytes(ram[(rec_addr + o) & ~0xFFF][(rec_addr + o) & 0xFFF] for o in range(REC_LEN))
                 self.assertEqual(got_rec, rec880_ntsc_stock, f"{s6} did not restore full 368-byte 60 Hz stock record")
+                row_va = 0xE94CB0 + 9 * 24
+                got_row = bytes(ram[(row_va + o) & ~0xFFF][(row_va + o) & 0xFFF] for o in range(24))
+                self.assertEqual(got_row, struct.pack("<6I", 500, 2400, 0x10201, 500, 2400, 0x10201), f"{s6} did not restore 0x880 timing row")
             d = json.loads((DESIGNS / f"{STEP_TO_DESIGN[s5]}.json").read_text(encoding="utf8"))
             a0 = int(d["patches"][0]["addr"], 16)
             ram[a0 & ~0xFFF][a0 & 0xFFF] ^= 0xFF
@@ -380,7 +387,7 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             self.assertIn("!!", out4)
             self.assertEqual(st4["dma_writes"], 0)
 
-        for step_key in ("NT5", "NT6", "NA5", "NA6", "NB5", "NB6", "NC5", "NC6"):
+        for step_key in ("NT5", "NT6", "NH5", "NH6", "NK5", "NK6", "NA5", "NA6", "NB5", "NB6", "NC5", "NC6"):
             ram_pal = make_cp_ram(pal_880=True)
             out_r, st_r = _run_elf(F.S3 / F.PINS[step_key][0], cp_ram=ram_pal)
             self.assertIn("!!", out_r, f"{step_key} should refuse on 50 Hz PAL record: {out_r}")
@@ -463,6 +470,10 @@ class TestOg30pHq100pFx2(unittest.TestCase):
         for args in (
             ["og30p2560", "--selftest"],
             ["putback-30p2560", "--selftest"],
+            ["og30p2560-h488", "--ntsc", "--selftest"],
+            ["putback-og30p2560-h488", "--ntsc", "--selftest"],
+            ["og30p2560-h480", "--ntsc", "--selftest"],
+            ["putback-og30p2560-h480", "--ntsc", "--selftest"],
             ["og30p4992", "--selftest"],
             ["putback-30p4992", "--selftest"],
             ["og30p5248", "--selftest"],
@@ -475,6 +486,16 @@ class TestOg30pHq100pFx2(unittest.TestCase):
         ):
             r = subprocess.run([sys.executable, str(CT6 / "fx2_apply.py"), *args], capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, f"failed {args}: {r.stdout}\n{r.stderr}")
+
+        for args in (
+            ["og30p2560-h488", "--pal", "--selftest"],
+            ["putback-og30p2560-h488", "--pal", "--selftest"],
+            ["og30p2560-h480", "--pal", "--selftest"],
+            ["putback-og30p2560-h480", "--pal", "--selftest"],
+        ):
+            r = subprocess.run([sys.executable, str(CT6 / "fx2_apply.py"), *args], capture_output=True, text=True)
+            self.assertNotEqual(r.returncode, 0, f"--pal should reject {args}")
+            self.assertIn("NTSC 29.97p only", r.stdout + r.stderr)
 
         ko = json.loads((ROOT / "desktop/kit_options.json").read_text(encoding="utf8"))
         action_args = [tuple(a["args"]) for a in ko["actions"]]

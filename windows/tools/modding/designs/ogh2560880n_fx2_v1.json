@@ -3,7 +3,7 @@
  "based_on": "ogh2560880_fx2_v1",
  "build": "fx2_101",
  "artifact_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
- "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+ "status": "FAILED ON HARDWARE AT REC (2026-12-14, @yanispap on NTSC FX2 1.01): applied cleanly & MOVIE live view worked, restarted at REC with CAM_VD_SEQUENCE S-Ele Refresh ng (pc 0x00507dae)",
  "mode_id": "0x880",
  "patches": [
   {

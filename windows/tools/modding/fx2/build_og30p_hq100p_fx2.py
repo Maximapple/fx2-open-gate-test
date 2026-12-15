@@ -454,7 +454,7 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
         "based_on": "ogh2560880_fx2_v1",
         "build": "fx2_101",
         "artifact_sha256": cp_sha,
-        "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+        "status": "FAILED ON HARDWARE AT REC (2026-12-14, @yanispap on NTSC FX2 1.01): applied cleanly & MOVIE live view worked, restarted at REC with CAM_VD_SEQUENCE S-Ele Refresh ng (pc 0x00507dae)",
         "mode_id": "0x880",
         "patches": base_2560_sensor["patches"],
     }
@@ -465,6 +465,45 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
         "0x880", r_stock_2560, r_new_2560, offs_2560,
         "NTSC 29.97p 3840x2560 7K-readout mode 0x880 (60 Hz stored record)",
     )
+
+    row880_addr = 0xE94CB0 + 9 * 24
+    row880_old = struct.pack("<6I", 500, 2400, 0x10201, 500, 2400, 0x10201)
+    assert cp[row880_addr - BASE:row880_addr - BASE + 24] == row880_old
+    assert (row880_addr & ~63) == ((row880_addr + 23) & ~63)
+    for cand_design, hmax, vmax, exp_rec_bytes, rate_note in (
+        ("ogh2560880h488_fx2_v1", 488, 2460, 56, "col-5 stock HMAX=488, even VMAX=2460 (78 lines / 1.06 ms blanking, 29.958 fps)"),
+        ("ogh2560880h480_fx2_v1", 480, 2500, 54, "HMAX=480, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 29.9700 fps / 0.0 ppm)"),
+    ):
+        row880_new = struct.pack("<6I", hmax, vmax, 0x10201, hmax, vmax, 0x10201)
+        cand_patches = list(base_2560_sensor["patches"]) + [{
+            "kind": "T",
+            "addr": f"0x{row880_addr:x}",
+            "old": row880_old.hex(),
+            "new": row880_new.hex(),
+            "note": f"60 Hz timing row of mode 0x880 ({rate_note})",
+            "where": "file",
+        }]
+        cand_pts = pts_2560 + [(row880_addr, row880_old, row880_new)]
+        r_stock_c, r_new_c, offs_c = _emulate_record(
+            cp, 0x880, cand_pts, pal=False, extra=base_2560_sensor.get("stored_record_extra")
+        )
+        assert len(offs_c) == exp_rec_bytes and offs_c[0] == 0x6, (cand_design, len(offs_c), offs_c[:8])
+        d_cand = {
+            "design": cand_design,
+            "based_on": "ogh2560880n_fx2_v1",
+            "build": "fx2_101",
+            "artifact_sha256": cp_sha,
+            "status": f"OFFLINE-EMULATED ONLY - experimental HMAX={hmax}/VMAX={vmax} candidate, not yet tested on physical hardware",
+            "mode_id": "0x880",
+            "patches": cand_patches,
+        }
+        (DESIGNS / f"{cand_design}.json").write_text(json.dumps(d_cand, indent=1) + "\n", encoding="utf8")
+        _write_sites_header(
+            cand_design, cp, cp_sha,
+            cand_pts,
+            "0x880", r_stock_c, r_new_c, offs_c,
+            f"NTSC 29.97p 3840x2560 7K-readout mode 0x880 timing candidate ({rate_note})",
+        )
 
     for size, W, H, iv_prefix, s_name, cp_name, enc_name in OG30P_SIZES:
         if ref_a7iv.exists():
@@ -763,7 +802,7 @@ def main() -> None:
 
     _build_og30p(cp, cp_sha, av, lm)
     _build_hq100p(cp, cp_sha, av, lm)
-    print("Generated all 13 FX2 1.01 designs and expected_*.h headers.")
+    print("Generated all 15 FX2 1.01 designs and expected_*.h headers.")
 
 
 if __name__ == "__main__":

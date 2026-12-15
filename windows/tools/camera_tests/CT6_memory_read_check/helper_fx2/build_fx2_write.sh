@@ -123,13 +123,19 @@ for L in 19 20; do
 done
 for N in C5 C6 CP5 CP6 C16 C17 C19 C20 CF19 CF20; do echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (6.9K)"; done
 # Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
-#   NT5/NT6:   3840x2560 7K-readout mode 0x880 NTSC 60 Hz stored record (ogh2560880n_fx2_v1)
+#   NT5/NT6:   3840x2560 7K-readout mode 0x880 NTSC 60 Hz stored record (ogh2560880n_fx2_v1; restarted at REC on FX2 1.01 2026-12-14)
+#   NH5/NH6:   3840x2560 mode 0x880 HMAX=488/VMAX=2460 candidate (ogh2560880h488_fx2_v1)
+#   NK5/NK6:   3840x2560 mode 0x880 HMAX=480/VMAX=2500 candidate (ogh2560880h480_fx2_v1)
 #   NT19/NT20: 3840x2560 XAVC HS/S 4K including 29.97p (ogfile2560_hs_s_30_fx2_v1)
 #   NA*/NB*/NC*: 4992x3328 / 5248x3456 / 5376x3520 7K-readout open gate in mode 0x880 (NTSC 29.97p)
 #   HQ5/HQ6: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_fx2_v1); HQ19/HQ20: AVC High 4:2:2 10-bit 100M (hd100pal422_fx2_v2)
 for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogh2560880n_fx2_v1.h"' '-DDESIGN_LABEL="ogh2560880n_fx2_v1"' -DIMAGER=0x1750860UL -DCTRL_DRVPARAM=0x6acU -DREC=0x170U \
     readcheck.c "$SEN" -o "$H/libJit_fx2_NT$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogh2560880h488_fx2_v1.h"' '-DDESIGN_LABEL="ogh2560880h488_fx2_v1"' -DIMAGER=0x1750860UL -DCTRL_DRVPARAM=0x6acU -DREC=0x170U \
+    readcheck.c "$SEN" -o "$H/libJit_fx2_NH$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ogh2560880h480_fx2_v1.h"' '-DDESIGN_LABEL="ogh2560880h480_fx2_v1"' -DIMAGER=0x1750860UL -DCTRL_DRVPARAM=0x6acU -DREC=0x170U \
+    readcheck.c "$SEN" -o "$H/libJit_fx2_NK$L.so"
 done
 for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile2560_hs_s_30_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_NT$(($L)).so"
@@ -148,7 +154,7 @@ for L in 5 6; do
   "${CC[@]}" -DLEVEL=$L '-DSITES_H="expected_sites_ae0c8pal_fx2_v1.h"' '-DDESIGN_LABEL="ae0c8pal_fx2_v1"' -DIMAGER=0x1750860UL -DCTRL_DRVPARAM=0x6acU -DREC=0x170U \
     readcheck.c "$SEN" -o "$H/libJit_fx2_HQ$L.so"
 done
-for N in NT5 NT6 NT19 NT20 NA5 NA6 NA16 NA17 NA19 NA20 NB5 NB6 NB16 NB17 NB19 NB20 NC5 NC6 NC16 NC17 NC19 NC20 HQ5 HQ6 HQ19 HQ20; do
+for N in NT5 NT6 NH5 NH6 NK5 NK6 NT19 NT20 NA5 NA6 NA16 NA17 NA19 NA20 NB5 NB6 NB16 NB17 NB19 NB20 NC5 NC6 NC16 NC17 NC19 NC20 HQ5 HQ6 HQ19 HQ20; do
   echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (Wave 2.3)"
 done
 cd "$H"
