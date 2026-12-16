@@ -470,11 +470,15 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
     row880_old = struct.pack("<6I", 500, 2400, 0x10201, 500, 2400, 0x10201)
     assert cp[row880_addr - BASE:row880_addr - BASE + 24] == row880_old
     assert (row880_addr & ~63) == ((row880_addr + 23) & ~63)
-    for cand_design, hmax, vmax, exp_rec_bytes, rate_note in (
-        ("ogh2560880h488_fx2_v1", 488, 2460, 56, "col-5 stock HMAX=488, even VMAX=2460 (78 lines / 1.06 ms blanking, 29.958 fps)"),
-        ("ogh2560880h480_fx2_v1", 480, 2500, 54, "HMAX=480, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 29.9700 fps / 0.0 ppm)"),
+    # A row's line is HMAX + num/den clocks of 36 MHz (third word: 01 den num 00). Stock is (500 + 1/2) * 2400 = 1,201,200 clocks = 29.97p exactly;
+    # a new HMAX/VMAX needs its own fraction to keep that product.
+    for cand_design, hmax, vmax, num, den, exp_rec_bytes, rate_note in (
+        ("ogh2560880h488_fx2_v1", 488, 2460, 12, 41, 54, "col-5 stock HMAX=488 + 12/41, even VMAX=2460 (78 lines / 1.06 ms blanking, exact 30000/1001 fps)"),
+        ("ogh2560880h480_fx2_v1", 480, 2500, 12, 25, 54, "HMAX=480 + 12/25, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 30000/1001 fps)"),
     ):
-        row880_new = struct.pack("<6I", hmax, vmax, 0x10201, hmax, vmax, 0x10201)
+        assert (hmax * den + num) * vmax == 1_201_200 * den, cand_design
+        frac = struct.unpack("<I", bytes((1, den, num, 0)))[0]
+        row880_new = struct.pack("<6I", hmax, vmax, frac, hmax, vmax, frac)
         cand_patches = list(base_2560_sensor["patches"]) + [{
             "kind": "T",
             "addr": f"0x{row880_addr:x}",

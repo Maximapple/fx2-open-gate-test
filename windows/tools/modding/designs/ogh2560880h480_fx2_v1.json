@@ -114,8 +114,8 @@
    "kind": "T",
    "addr": "0xe94d88",
    "old": "f40100006009000001020100f40100006009000001020100",
-   "new": "e0010000c409000001020100e0010000c409000001020100",
-   "note": "60 Hz timing row of mode 0x880 (HMAX=480, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 29.9700 fps / 0.0 ppm))",
+   "new": "e0010000c409000001190c00e0010000c409000001190c00",
+   "note": "60 Hz timing row of mode 0x880 (HMAX=480 + 12/25, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 30000/1001 fps))",
    "where": "file"
   }
  ]

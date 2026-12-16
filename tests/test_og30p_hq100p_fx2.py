@@ -466,6 +466,16 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             for off, want in expected_ntsc.items():
                 self.assertEqual(by_off[off], want, f"{name} offset {off:#x}")
 
+    def test_og30p_retimed_rows_are_exact_2997(self):
+        from fractions import Fraction
+        for name in ("ogh2560880h488_fx2_v1", "ogh2560880h480_fx2_v1"):
+            d = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
+            row = bytes.fromhex(next(p["new"] for p in d["patches"] if p["kind"] == "T"))
+            self.assertEqual(row[:12], row[12:], name)
+            hmax, vmax, one, den, num, zero = struct.unpack("<IIBBBB", row[:12])
+            self.assertEqual((one, zero), (1, 0), name)
+            self.assertEqual(Fraction(36_000_000) / ((hmax + Fraction(num, den)) * vmax), Fraction(30000, 1001), name)
+
     def test_cli_selftest_desktop_and_launchers(self):
         for args in (
             ["og30p2560", "--selftest"],
