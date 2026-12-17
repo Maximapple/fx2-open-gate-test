@@ -429,7 +429,7 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
         "design": "ogfile2560_hs_s_30_fx2_v1",
         "based_on": "ogfile2560_hs_s_fx2_v2",
         "build": "fx2_101",
-        "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+        "status": "HARDWARE-VERIFIED (partial) on 1 NTSC FX2 1.01 (2026-12-16, with NH5 @yanispap 9b38bc3: XAVC S 4K 30p 100M 4:2:0 8-bit, 50.05 s / 1,500 frames, 0 errors, 0 holds; 4:2:2 10-bit & long takes untested; XAVC HS 4K has no 30p on FX2)",
         "note": "3840x2560 open gate for XAVC HS 4K and XAVC S 4K including NTSC 29.97p (rate code 2), MP4 headers 3840x2560",
         "artifact_sha256": dict(base_2560_enc["artifact_sha256"]),
         "descriptors": all_desc_2560,
@@ -472,9 +472,22 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
     assert (row880_addr & ~63) == ((row880_addr + 23) & ~63)
     # A row's line is HMAX + num/den clocks of 36 MHz (third word: 01 den num 00). Stock is (500 + 1/2) * 2400 = 1,201,200 clocks = 29.97p exactly;
     # a new HMAX/VMAX needs its own fraction to keep that product.
-    for cand_design, hmax, vmax, num, den, exp_rec_bytes, rate_note in (
-        ("ogh2560880h488_fx2_v1", 488, 2460, 12, 41, 54, "col-5 stock HMAX=488 + 12/41, even VMAX=2460 (78 lines / 1.06 ms blanking, exact 30000/1001 fps)"),
-        ("ogh2560880h480_fx2_v1", 480, 2500, 12, 25, 54, "HMAX=480 + 12/25, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 30000/1001 fps)"),
+    h488_frac = struct.unpack("<I", bytes((1, 41, 12, 0)))[0]
+    h488_row880_new = struct.pack("<6I", 488, 2460, h488_frac, 488, 2460, h488_frac)
+    h488_rate_note = "col-5 stock HMAX=488 + 12/41, even VMAX=2460 (78 lines / 1.06 ms blanking, exact 30000/1001 fps)"
+    h488_timing_patch = {
+        "kind": "T",
+        "addr": f"0x{row880_addr:x}",
+        "old": row880_old.hex(),
+        "new": h488_row880_new.hex(),
+        "note": f"60 Hz timing row of mode 0x880 ({h488_rate_note})",
+        "where": "file",
+    }
+    for cand_design, hmax, vmax, num, den, exp_rec_bytes, rate_note, cand_status in (
+        ("ogh2560880h488_fx2_v1", 488, 2460, 12, 41, 54, h488_rate_note,
+         "HARDWARE-VERIFIED on 1 NTSC FX2 1.01 (2026-12-16, NH5 @yanispap 9b38bc3: XAVC S 4K 30p 100M 4:2:0 8-bit, 50.05 s / 1,500 frames, 0 errors, 0 holds; 4:2:2 10-bit & long takes untested)"),
+        ("ogh2560880h480_fx2_v1", 480, 2500, 12, 25, 54, "HMAX=480 + 12/25, even VMAX=2500 (118 lines / 1.57 ms blanking, exact 30000/1001 fps)",
+         "OFFLINE-EMULATED ONLY - experimental HMAX=480/VMAX=2500 candidate, not yet tested on physical hardware"),
     ):
         assert (hmax * den + num) * vmax == 1_201_200 * den, cand_design
         frac = struct.unpack("<I", bytes((1, den, num, 0)))[0]
@@ -497,7 +510,7 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
             "based_on": "ogh2560880n_fx2_v1",
             "build": "fx2_101",
             "artifact_sha256": cp_sha,
-            "status": f"OFFLINE-EMULATED ONLY - experimental HMAX={hmax}/VMAX={vmax} candidate, not yet tested on physical hardware",
+            "status": cand_status,
             "mode_id": "0x880",
             "patches": cand_patches,
         }
@@ -532,29 +545,35 @@ def _build_og30p(cp: bytes, cp_sha: str, av: bytes, lm: bytes) -> None:
                     np["new"] = bytes(iv_new).hex()
                     np["note"] = p["note"].replace("5760x3840", size)
                     fx2_patches.append(np)
+            fx2_patches.append(dict(h488_timing_patch))
             d_sens = {
                 "design": s_name,
                 "based_on": "og57n880_fx2_v1",
                 "ported_from": f"{iv_prefix}n880ntsc_v1",
                 "build": "fx2_101",
                 "artifact_sha256": cp_sha,
-                "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+                "status": "OFFLINE-EMULATED ONLY - HMAX=488+12/41, VMAX=2460 exact 29.97p retiming, not yet tested on physical hardware",
                 "mode_id": "0x880",
                 "patches": fx2_patches,
             }
             (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
         else:
-            fx2_patches = json.loads((DESIGNS / f"{s_name}.json").read_text(encoding="utf8"))["patches"]
+            d_sens = json.loads((DESIGNS / f"{s_name}.json").read_text(encoding="utf8"))
+            fx2_patches = [p for p in d_sens["patches"] if p.get("kind") != "T"] + [dict(h488_timing_patch)]
+            d_sens["status"] = "OFFLINE-EMULATED ONLY - HMAX=488+12/41, VMAX=2460 exact 29.97p retiming, not yet tested on physical hardware"
+            d_sens["patches"] = fx2_patches
+            (DESIGNS / f"{s_name}.json").write_text(json.dumps(d_sens, indent=1) + "\n", encoding="utf8")
         fx2_pts = [(int(p["addr"], 16), bytes.fromhex(p["old"]), bytes.fromhex(p["new"])) for p in fx2_patches]
+        assert len(fx2_pts) == 14, (s_name, len(fx2_pts))
         r_stock_w, r_new_w, offs_w = _emulate_record(
             cp, 0x880, fx2_pts, pal=False, extra=base_57_sensor.get("stored_record_extra")
         )
-        assert len(offs_w) == 31 and offs_w[0] == 0x6, (s_name, len(offs_w), offs_w[:8])
+        assert len(offs_w) == 54 and offs_w[0] == 0x6, (s_name, len(offs_w), offs_w[:8])
         _write_sites_header(
             s_name, cp, cp_sha,
             fx2_pts,
             "0x880", r_stock_w, r_new_w, offs_w,
-            f"Ported from PR36 {iv_prefix}n880ntsc_v1 ({size} NTSC 29.97p 0x880)",
+            f"Ported from PR36 {iv_prefix}n880ntsc_v1 ({size} NTSC 29.97p 0x880, HMAX=488+12/41 VMAX=2460)",
         )
 
         wh_hex = struct.pack("<HH", W, H).hex()

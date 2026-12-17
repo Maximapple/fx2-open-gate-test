@@ -163,11 +163,11 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
-# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware, except og30p2560 at f1cde4d crashed at REC on FX2 1.01 2026-12-14):
-#   - og30p: NTSC 29.97p 7K-readout open gate in drive mode 0x880 (3840x2560 via NT5/NH5/NK5+L16+NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
-#   - hq100p: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_fx2_v1, HQ5/HQ6) + AVC High 4:2:2 10-bit 100M (hd100pal422_fx2_v2, HQ19/HQ20).
-STEPS["og30p2560"] = ("L13", "NT5", "L16", "NT19", "S16")
-STEPS["putback-30p2560"] = ("S17", "NT20", "L17", "NT6", "L14")
+# Wave 2.3:
+#   - og30p: NTSC 29.97p 7K-readout open gate in drive mode 0x880 (3840x2560 via NH5+L16+NT19, hardware-verified on 1 NTSC FX2 1.01 2026-12-16 XAVC S 4K 30p 100M 4:2:0 8-bit [4:2:2 10-bit & long takes untested]; NK5 / NA* / NB* / NC* OFFLINE-EMULATED ONLY; NT5 failed at REC 2026-12-14).
+#   - hq100p: PAL 1080p 100p 12-bit HQ readout (ae0c8pal_fx2_v1, HQ5/HQ6) + AVC High 4:2:2 10-bit 100M (hd100pal422_fx2_v2, HQ19/HQ20) — OFFLINE-EMULATED ONLY.
+STEPS["og30p2560"] = ("L13", "NH5", "L16", "NT19", "S16")
+STEPS["putback-30p2560"] = ("S17", "NT20", "L17", "NH6", "L14")
 STEPS["og30p2560-h488"] = ("L13", "NH5", "L16", "NT19", "S16")
 STEPS["putback-og30p2560-h488"] = ("S17", "NT20", "L17", "NH6", "L14")
 STEPS["og30p2560-h480"] = ("L13", "NK5", "L16", "NT19", "S16")
@@ -210,12 +210,12 @@ SIZE_OF = {"og2560": "3840x2560", "og2560si": "3840x2560", "test7": "3840x2560",
            "og6528x4288": "6528x4288", "hevc25": "3840x2160",
            "og30p2560": "3840x2560", "og30p2560-h488": "3840x2560", "og30p2560-h480": "3840x2560", "og30p4992": "4992x3328", "og30p5248": "5248x3456", "og30p5376": "5376x3520", "hq100p": "1920x1080"}
 WAVE23_INFO = {
-    "og30p2560": "NTSC 29.97p 7K-readout open gate at 3840x2560 (mode 0x880 stock timing HMAX=500/VMAX=2400, 18-line blanking): FAILED AT REC on FX2 1.01 (2026-12-14 @yanispap, S-Ele Refresh ng at 0x00507dae); try og30p2560-h488 or og30p2560-h480 instead.",
-    "og30p2560-h488": "Experimental NTSC 29.97p 3840x2560 timing candidate (mode 0x880 HMAX=488+12/41, VMAX=2460, col-5 stock HMAX, 78 lines / 1.06 ms blanking, exact 29.97 fps). OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p2560": "NTSC 29.97p 7K-readout open gate at 3840x2560 (mode 0x880 NH5, HMAX=488+12/41, VMAX=2460, 78 lines / 1.06 ms blanking, exact 29.97 fps): hardware-verified on 1 NTSC FX2 1.01 (2026-12-16 @yanispap 9b38bc3: XAVC S 4K 30p 100M 4:2:0 8-bit, 50.05 s / 1,500 frames, 0 errors, 0 holds; 4:2:2 10-bit & long takes untested; XAVC HS 4K has no 30p on FX2).",
+    "og30p2560-h488": "Alias to og30p2560 (mode 0x880 NH5, HMAX=488+12/41, VMAX=2460, exact 29.97 fps): hardware-verified on 1 NTSC FX2 1.01 (2026-12-16 @yanispap 9b38bc3: XAVC S 4K 30p 100M 4:2:0 8-bit, 50.05 s / 1,500 frames, 0 errors, 0 holds; 4:2:2 10-bit & long takes untested).",
     "og30p2560-h480": "Experimental NTSC 29.97p 3840x2560 timing candidate (mode 0x880 HMAX=480+12/25, VMAX=2500, 118 lines / 1.57 ms blanking, exact 29.97 fps). OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
-    "og30p4992": "NTSC 29.97p 7K-readout open gate at 4992x3328 (mode 0x880, 497.9 MP/s, pixel aspect 1.000): XAVC HS 4K or XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 4992x3328. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
-    "og30p5248": "NTSC 29.97p 7K-readout open gate at 5248x3456 (mode 0x880, 543.6 MP/s, pixel aspect 1.012): XAVC HS 4K or XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 5248x3456. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
-    "og30p5376": "NTSC 29.97p 7K-readout open gate at 5376x3520 (mode 0x880, 567.1 MP/s below real-time ceiling, pixel aspect 1.018): XAVC HS 4K or XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0), MP4 headers 5376x3520. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p4992": "NTSC 29.97p 7K-readout open gate at 4992x3328 (mode 0x880 HMAX=488+12/41, VMAX=2460, 497.9 MP/s, pixel aspect 1.000): XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0; XAVC HS 4K has no 30p on FX2), MP4 headers 4992x3328. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p5248": "NTSC 29.97p 7K-readout open gate at 5248x3456 (mode 0x880 HMAX=488+12/41, VMAX=2460, 543.6 MP/s, pixel aspect 1.012): XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0; XAVC HS 4K has no 30p on FX2), MP4 headers 5248x3456. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
+    "og30p5376": "NTSC 29.97p 7K-readout open gate at 5376x3520 (mode 0x880 HMAX=488+12/41, VMAX=2460, 567.1 MP/s below real-time ceiling, pixel aspect 1.018): XAVC S 4K 29.97p (100M settings at 300 Mbps, M=1, edit list 0; XAVC HS 4K has no 30p on FX2), MP4 headers 5376x3520. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
     "hq100p": "PAL 1080p 100p HQ (ae0c8pal_fx2_v1 + hd100pal422_fx2_v2): 12-bit HQ sensor readout (HMAX 500, VMAX 1440) + AVC High 4:2:2 10-bit 100M. Zero Backup.bin/NVRAM writes. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
 }
 NEWKIT = {
@@ -417,7 +417,7 @@ def wait_for_replug(timeout=900, settle=6, gone=3):
     return True
 
 
-def movie_session(test=None, family="NTSC"):
+def movie_session(test=None, family="NTSC", ntsc30p=False):
     """The closing read-only session, taken in movie mode: it shows the sensor in the open-gate mode and the panel type."""
     say()
     say("=" * 78)
@@ -453,8 +453,10 @@ def movie_session(test=None, family="NTSC"):
     decoded = f.get("decoded") or {}
     column = (decoded.get("sensor_registers") or {}).get("closest_column")
     if column != fx2_run.FULL_HEIGHT_COLUMN:         # the open-gate 4K mode reads the sensor with register column 5 (as on the A7 IV), NTSC and PAL
+        rate_s = "30p (29.97p)" if ntsc30p else RATE[family]
+        fmt_s = "XAVC S 4K" if ntsc30p else FORMATS[family].split(" (")[0]
         say("NOTE: the dump did not find the sensor in its full-height 4K mode (register column %s, not %d): the camera was probably still on" % (column, fx2_run.FULL_HEIGHT_COLUMN))
-        say("      STILL, or not at 4K %s. The steps are applied all the same. Set MOVIE (%s), replug, and run dump_info." % (RATE[family], FORMATS[family].split(" (")[0]))
+        say("      STILL, or not at 4K %s. The steps are applied all the same. Set MOVIE (%s), replug, and run dump_info." % (rate_s, fmt_s))
     panel = (decoded.get("display") or {}).get("panel_types")
     if panel:
         say("The rear panel reports type %d (%s). Please send this folder: it settles the FX2's panel shape." % (panel["rear_0x19d98cc"], panel["rear_aspect"]))
@@ -712,7 +714,7 @@ def main():
     elif a.pal and a.what in NO_PAL:
         raise SystemExit("%s has no PAL build (its band design is for mode 0x8c0, NTSC only). Nothing was sent." % a.what)
     global MOVIE
-    MOVIE = MOVIE_BY[family]
+    MOVIE = "MOVIE (the Still/Movie switch on MOVIE; File Format XAVC S 4K, 30p (29.97p))" if ntsc30p_only else MOVIE_BY[family]
     if a.no_screen and a.what not in ("apply", "putback"):
         raise SystemExit("--no-screen goes with apply or putback. Nothing was sent.")
     if a.no_meta and a.what not in ("apply", "og2560", "og57", "og2560si", "og57si", "og69", "putback-69"):
@@ -788,7 +790,7 @@ def main():
         if a.what == "hq100p":
             say("  Camera settings: NTSC/PAL Selector PAL, Movie, File Format XAVC S HD, 100p 100M, Proxy OFF.")
         else:
-            say("  Camera settings: NTSC/PAL Selector NTSC, Movie, File Format XAVC HS 4K or XAVC S 4K, 30p (29.97p), APS-C/Super 35 Off, S&Q off.")
+            say("  Camera settings: NTSC/PAL Selector NTSC, Movie, File Format XAVC S 4K (XAVC HS 4K has no 30p on FX2), 30p (29.97p), APS-C/Super 35 Off, S&Q off.")
             if a.what not in ("og30p2560", "og30p2560-h488", "og30p2560-h480"):
                 say("  300 Mbps on the 100M and higher record settings: use a V90 SD card or CFexpress Type A.")
     elif a.what in FOURTH:
@@ -900,7 +902,7 @@ def main():
         if not movie:
             say(">>> Unplug USB, set %s, then run dump_info on MOVIE (after a restart too)." % MOVIE)
         else:
-            movie_session(a.what, family)
+            movie_session(a.what, family, ntsc30p=ntsc30p_only)
         say()
         say("Please send the newest folders in camera_private, and what the screen did on MOVIE: a picture (which shape?), purple flashing,")
         say("  a restart? If it recorded: the clip's properties (size, frame rate), or the clip. To return to stock: battery out for 10 seconds.")
@@ -910,6 +912,8 @@ def main():
             say("  stops by itself.%s" % (" PAL: the frame rate MediaInfo shows (25 expected)." if family == "PAL" else ""))
         say("  Do not use the power switch to undo it: it keeps the encoder step (L19) and leaves a mixed state. Battery out, or the putback.")
         say("  Do not change the frame rate or the file format while it is applied: the camera restarts by itself and is stock again (harmless).")
+        if ntsc30p_only:
+            say("  Use only XAVC S 4K at 30p (29.97p) while it is applied (XAVC HS 4K has no 30p on FX2): other 4K formats and frame rates are not set up and fail.")
         if "57" in a.what or a.what in BEYOND or a.what in ("og30p4992", "og30p5248", "og30p5376"):
             say("  5.7K clips do not play back in the camera (on the A7 IV they never did): check them on a computer, and do not retry playback.")
         say("  Before the next test: battery out for 10 seconds, switch on with the switch on STILL.")
@@ -918,9 +922,11 @@ def main():
         if not movie:
             say(">>> Unplug USB, then set %s." % MOVIE)
         else:
-            movie_session(family=family)
+            movie_session(family=family, ntsc30p=ntsc30p_only)
         say()
-        say("Use only %s at %s while it is applied: other 4K formats and frame rates are not set up and fail." % (FORMATS[family], RATE[family]))
+        use_fmt = "XAVC S 4K (XAVC HS 4K has no 30p on FX2)" if ntsc30p_only else FORMATS[family]
+        use_rate = "30p (29.97p)" if ntsc30p_only else RATE[family]
+        say("Use only %s at %s while it is applied: other 4K formats and frame rates are not set up and fail." % (use_fmt, use_rate))
         say("Changing the frame rate while it is applied restarts the camera, back to stock (GitHub issue 5): harmless, but the patch is gone.")
         say("If the camera stops or restarts: do NOT pull the battery yet. Set the switch to STILL, replug USB and run dump_info, then send camera_private.")
         say("To return to stock: battery out for 10 seconds. Do not use the power switch for that: it leaves the encoder step applied.")

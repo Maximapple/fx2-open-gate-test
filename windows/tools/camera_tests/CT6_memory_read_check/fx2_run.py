@@ -208,32 +208,32 @@ def step_prefix(key):
     return m.group(1) if m else key[0]
 
 
-# Wave 2.3 (OFFLINE-EMULATED ONLY — not yet tested on physical hardware, except NT5 failed at REC on FX2 1.01 2026-12-14):
-#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via NT5/NH5/NK5+L16+NT19; 4992x3328 via NA*; 5248x3456 via NB*; 5376x3520 via NC*).
-#   - hq100p: PAL 1080p 100p 12-bit HQ readout ae0c8pal_fx2_v1 (HQ5/HQ6) + AVC High 4:2:2 10-bit 100M hd100pal422_fx2_v2 (HQ19/HQ20).
+# Wave 2.3:
+#   - og30p: NTSC 29.97p 7K-readout open gate (3840x2560 via NH5+L16+NT19 hardware-verified on 1 NTSC FX2 1.01 2026-12-16 XAVC S 4K 30p 100M 4:2:0 8-bit [4:2:2 10-bit & long takes untested]; NK5 / NA* / NB* / NC* OFFLINE-EMULATED ONLY; NT5 failed at REC 2026-12-14).
+#   - hq100p: PAL 1080p 100p 12-bit HQ readout ae0c8pal_fx2_v1 (HQ5/HQ6) + AVC High 4:2:2 10-bit 100M hd100pal422_fx2_v2 (HQ19/HQ20) — OFFLINE-EMULATED ONLY.
 WRITE_STEPS.update({
     "NT5": ("libJit_fx2_NT5.so", "169423d24c955cef52c70c83c4442552192b36c1568edfcad0bb3e6d13ddfe86", "apply ogh2560880n_fx2_v1 (3840x2560 7K-readout mode 0x880 60 Hz NTSC stored record; crashed at REC on FX2 1.01)"),
     "NT6": ("libJit_fx2_NT6.so", "52ae06ebbd24664dd8b9d82f49774d5d529b9990eaf784cd31ab8168c21c537f", "put back ogh2560880n_fx2_v1"),
-    "NH5": ("libJit_fx2_NH5.so", "5f9de3c4573b2fe5c63609e9208c9952c0e7e62aa357a44e7a5743e7c1208b43", "apply ogh2560880h488_fx2_v1 (3840x2560 mode 0x880 HMAX=488/VMAX=2460 candidate; OFFLINE-EMULATED ONLY)"),
-    "NH6": ("libJit_fx2_NH6.so", "ec6d89361dde499bb954f897766557b7c251cb53b08d76a34d63d8924d1efcdb", "put back ogh2560880h488_fx2_v1 (OFFLINE-EMULATED ONLY)"),
-    "NK5": ("libJit_fx2_NK5.so", "5eb9328a1427392be0e2919a88c9172d214d2f67101d020fe90992cb7911e150", "apply ogh2560880h480_fx2_v1 (3840x2560 mode 0x880 HMAX=480/VMAX=2500 candidate; OFFLINE-EMULATED ONLY)"),
+    "NH5": ("libJit_fx2_NH5.so", "5f9de3c4573b2fe5c63609e9208c9952c0e7e62aa357a44e7a5743e7c1208b43", "apply ogh2560880h488_fx2_v1 (3840x2560 mode 0x880 HMAX=488+12/41, VMAX=2460; hardware-verified on 1 NTSC FX2 1.01 2026-12-16 XAVC S 4K 30p 100M 4:2:0 8-bit)"),
+    "NH6": ("libJit_fx2_NH6.so", "ec6d89361dde499bb954f897766557b7c251cb53b08d76a34d63d8924d1efcdb", "put back ogh2560880h488_fx2_v1"),
+    "NK5": ("libJit_fx2_NK5.so", "5eb9328a1427392be0e2919a88c9172d214d2f67101d020fe90992cb7911e150", "apply ogh2560880h480_fx2_v1 (3840x2560 mode 0x880 HMAX=480+12/25, VMAX=2500 candidate; OFFLINE-EMULATED ONLY)"),
     "NK6": ("libJit_fx2_NK6.so", "cb0926919d76b9d9d9f6baeba8d2b5e887b11ff3d2dd70576598af06ce8ddd9a", "put back ogh2560880h480_fx2_v1 (OFFLINE-EMULATED ONLY)"),
-    "NT19": ("libJit_fx2_NT19.so", "f51bf05ebfe297ff664093c31326bd73ae8f31669cba0ddb313e7fffd7ad7623", "apply ogfile2560_hs_s_30_fx2_v1 (3840x2560 XAVC HS/S 4K including 29.97p, MP4 headers 3840x2560; OFFLINE-EMULATED ONLY)"),
-    "NT20": ("libJit_fx2_NT20.so", "6f2d27f5c6b9e6e7832af63733225988b8c9ffeae7a6fb5e01af7afb716dab15", "put back ogfile2560_hs_s_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
-    "NA5": ("libJit_fx2_NA5.so", "62cf70cd337923f2bbbc2482aebdbfaf8e07af7280b4de17586689831bf5c747", "apply og4992n880_fx2_v1 (4992x3328 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
-    "NA6": ("libJit_fx2_NA6.so", "9c07c941df0774a70e219baa046af4f3eefb2d979795c799cd0384775d824725", "put back og4992n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NT19": ("libJit_fx2_NT19.so", "f51bf05ebfe297ff664093c31326bd73ae8f31669cba0ddb313e7fffd7ad7623", "apply ogfile2560_hs_s_30_fx2_v1 (3840x2560 XAVC HS/S 4K including 29.97p, MP4 headers 3840x2560; hardware-verified on 1 NTSC FX2 1.01 2026-12-16 in XAVC S 4K 30p 100M 4:2:0 8-bit)"),
+    "NT20": ("libJit_fx2_NT20.so", "6f2d27f5c6b9e6e7832af63733225988b8c9ffeae7a6fb5e01af7afb716dab15", "put back ogfile2560_hs_s_30_fx2_v1"),
+    "NA5": ("libJit_fx2_NA5.so", "b13e7a01a73f29beadb0987e232aaf50dc1f8d8d2844f47fd0887937274b297b", "apply og4992n880_fx2_v1 (4992x3328 7K-readout mode 0x880 HMAX=488+12/41 VMAX=2460 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
+    "NA6": ("libJit_fx2_NA6.so", "1e91f05fb1b42042abd1aecf2893f2e33fdd2200bbd0a14a4fa135dd95660733", "put back og4992n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NA16": ("libJit_fx2_NA16.so", "e200d8ee349af9efca48e24d4dcb7ded903073d604bfe6b539b404bb9ca20c96", "apply og4992cp_fx2_v1 (4992x3328 scaler/DMM words; OFFLINE-EMULATED ONLY)"),
     "NA17": ("libJit_fx2_NA17.so", "602e5a02dc448ef4e2fef802dac4cf186ef7ce15094eb0f2d79eabaa9eb20ab0", "put back og4992cp_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NA19": ("libJit_fx2_NA19.so", "01d5f70ba737290a099b9c584585f7247dc3f10f2c7e9c49d7e32b98942d253f", "apply ogfile4992_30_fx2_v1 (4992x3328 encoder 300M M=1 edit list 0 MP4 headers including 29.97p; OFFLINE-EMULATED ONLY)"),
     "NA20": ("libJit_fx2_NA20.so", "4034ccbf74c1a2c3b3f736c5fa9378e197ab5f51bd9e56520e1c37a5438d26f4", "put back ogfile4992_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
-    "NB5": ("libJit_fx2_NB5.so", "f16f954885b4650c5e3a68005a9a676160ba1266732ef11f09e2668863ce98c9", "apply og5248n880_fx2_v1 (5248x3456 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
-    "NB6": ("libJit_fx2_NB6.so", "fc5d0fa96ebb3e6b874c9778f01741dba6d22e5af957620684d6a6fe2ffe8fbb", "put back og5248n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NB5": ("libJit_fx2_NB5.so", "91f37cdcdb1068dccc7d8ec20215f2996265ffec039d8e3c71c4bf766b4e305e", "apply og5248n880_fx2_v1 (5248x3456 7K-readout mode 0x880 HMAX=488+12/41 VMAX=2460 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
+    "NB6": ("libJit_fx2_NB6.so", "82e1344d2555396811f4c288dc05303b0b6caf60206e07dc0aee8b74ea9c1e89", "put back og5248n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NB16": ("libJit_fx2_NB16.so", "c1536b41e4c8a35d28330e61ea885c03208978f0608c89b1b5f13afaca85a202", "apply og5248cp_fx2_v1 (5248x3456 scaler/DMM words; OFFLINE-EMULATED ONLY)"),
     "NB17": ("libJit_fx2_NB17.so", "5cc981ffda6d0e196d113b12a423110b3475cd824a101aa00c1690b2cefa61f7", "put back og5248cp_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NB19": ("libJit_fx2_NB19.so", "206512020fb4b8f32247b635cfa022455f39c0f968ca856282c4854af268ee95", "apply ogfile5248_30_fx2_v1 (5248x3456 encoder 300M M=1 edit list 0 MP4 headers including 29.97p; OFFLINE-EMULATED ONLY)"),
     "NB20": ("libJit_fx2_NB20.so", "39fd1f3d866fbd8418acd22742eb80acd72a42645b23ad57c254affe73b5d146", "put back ogfile5248_30_fx2_v1 (OFFLINE-EMULATED ONLY)"),
-    "NC5": ("libJit_fx2_NC5.so", "7efc4d67a9c31382531a3a1649c90fa6c621c4cb2b1254c40fc486914b6d69af", "apply og5376x3520n880_fx2_v1 (5376x3520 7K-readout mode 0x880 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
-    "NC6": ("libJit_fx2_NC6.so", "8033a8582365f867ff15b05532bb18004a9cbf83e3937f503125c82886bb953c", "put back og5376x3520n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
+    "NC5": ("libJit_fx2_NC5.so", "ecf8fd9ae1ba6947f511c84bc8a67c206faec6a7b074afc828f0f4cb956c6e7a", "apply og5376x3520n880_fx2_v1 (5376x3520 7K-readout mode 0x880 HMAX=488+12/41 VMAX=2460 sensor/scaler records; OFFLINE-EMULATED ONLY)"),
+    "NC6": ("libJit_fx2_NC6.so", "a606a59b2b0d37ba6b1e5fba2b90079999cdb6d1cfcf8ddfbd39f06592578835", "put back og5376x3520n880_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NC16": ("libJit_fx2_NC16.so", "e0342317369652d8206d4d3c893179c7ad6af3b99aec4c54b119323c41742ac7", "apply og5376x3520cp_fx2_v1 (5376x3520 scaler/DMM words; OFFLINE-EMULATED ONLY)"),
     "NC17": ("libJit_fx2_NC17.so", "2ef6e7dc59f8824e5fd812968e92880be883e75e6c9d8b5ac726b45e1287df09", "put back og5376x3520cp_fx2_v1 (OFFLINE-EMULATED ONLY)"),
     "NC19": ("libJit_fx2_NC19.so", "5a9409623e94eccd7c84b4b4532212058d6d860f0c1a25568c4211de7d4d9506", "apply ogfile5376x3520_30_fx2_v1 (5376x3520 encoder 300M M=1 edit list 0 MP4 headers including 29.97p; OFFLINE-EMULATED ONLY)"),

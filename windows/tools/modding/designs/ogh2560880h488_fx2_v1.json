@@ -3,7 +3,7 @@
  "based_on": "ogh2560880n_fx2_v1",
  "build": "fx2_101",
  "artifact_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
- "status": "OFFLINE-EMULATED ONLY - experimental HMAX=488/VMAX=2460 candidate, not yet tested on physical hardware",
+ "status": "HARDWARE-VERIFIED on 1 NTSC FX2 1.01 (2026-12-16, NH5 @yanispap 9b38bc3: XAVC S 4K 30p 100M 4:2:0 8-bit, 50.05 s / 1,500 frames, 0 errors, 0 holds; 4:2:2 10-bit & long takes untested)",
  "mode_id": "0x880",
  "patches": [
   {

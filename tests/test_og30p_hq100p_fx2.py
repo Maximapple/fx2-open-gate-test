@@ -365,7 +365,7 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             ram = make_cp_ram(pal_880=False)
             out, st = _run_elf(F.S3 / F.PINS[s5][0], cp_ram=ram)
             self.assertIn("DONE:", out, f"{s5} failed: {out}")
-            if s5 in ("NH5", "NK5"):
+            if s5 in ("NH5", "NK5", "NA5", "NB5", "NC5"):
                 self.assertIn("all 15 sites hold the target bytes", out)
             self.assertGreater(st["dma_writes"], 0)
             out2, st2 = _run_elf(F.S3 / F.PINS[s5][0], cp_ram=ram)
@@ -455,26 +455,76 @@ class TestOg30pHq100pFx2(unittest.TestCase):
             0x154: (0x10, 0x49), 0x155: (0x33, 0xA2),
             0x160: (0x90, 0xAD), 0x164: (0x90, 0xAD),
         }
-        for name in ("ogh2560880n_fx2_v1", "og4992n880_fx2_v1", "og5248n880_fx2_v1", "og5376x3520n880_fx2_v1"):
+        expected_retimed_h488 = {
+            0xBC: (0xEF, 0xFD), 0xBD: (0x81, 0xFA),
+            0xE8: (0x60, 0xC5), 0xE9: (0x0A, 0xC4), 0xEA: (0x6B, 0x7B),
+            0xF4: (0x67, 0xAF), 0xF8: (0x67, 0xAF),
+            0x154: (0x10, 0xD7), 0x155: (0x33, 0x91),
+            0x160: (0x90, 0xA8), 0x164: (0x90, 0xA8),
+        }
+        cases = (
+            ("ogh2560880n_fx2_v1", 31, expected_ntsc),
+            ("ogh2560880h488_fx2_v1", 54, expected_retimed_h488),
+            ("og4992n880_fx2_v1", 54, expected_retimed_h488),
+            ("og5248n880_fx2_v1", 54, expected_retimed_h488),
+            ("og5376x3520n880_fx2_v1", 54, expected_retimed_h488),
+        )
+        for name, want_len, want_bytes in cases:
             htxt = (CT6 / "helper" / f"expected_sites_{name}.h").read_text(encoding="utf8")
             roffs = [int(x, 16) for x in re.search(r"rec_offs\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
             rstock = [int(x, 16) for x in re.search(r"rec_stock\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
             rnew = [int(x, 16) for x in re.search(r"rec_new\[\d+\]\s*=\s*\{([^}]+)\}", htxt).group(1).split(",")]
-            self.assertEqual(len(roffs), 31)
+            self.assertEqual(len(roffs), want_len, name)
             by_off = {o: (s, n) for o, s, n in zip(roffs, rstock, rnew)}
             self.assertNotEqual((by_off[0xBC][0], by_off[0xBD][0]), (0xC8, 0x80))
-            for off, want in expected_ntsc.items():
+            for off, want in want_bytes.items():
                 self.assertEqual(by_off[off], want, f"{name} offset {off:#x}")
 
     def test_og30p_retimed_rows_are_exact_2997(self):
         from fractions import Fraction
-        for name in ("ogh2560880h488_fx2_v1", "ogh2560880h480_fx2_v1"):
+        for name in (
+            "ogh2560880h488_fx2_v1",
+            "ogh2560880h480_fx2_v1",
+            "og4992n880_fx2_v1",
+            "og5248n880_fx2_v1",
+            "og5376x3520n880_fx2_v1",
+        ):
             d = json.loads((DESIGNS / f"{name}.json").read_text(encoding="utf8"))
             row = bytes.fromhex(next(p["new"] for p in d["patches"] if p["kind"] == "T"))
             self.assertEqual(row[:12], row[12:], name)
             hmax, vmax, one, den, num, zero = struct.unpack("<IIBBBB", row[:12])
             self.assertEqual((one, zero), (1, 0), name)
             self.assertEqual(Fraction(36_000_000) / ((hmax + Fraction(num, den)) * vmax), Fraction(30000, 1001), name)
+
+    def test_fx2_apply_30p_closing_and_wiring(self):
+        import contextlib
+        import io
+        from unittest import mock
+        import fx2_apply  # noqa: E402
+
+        self.assertEqual(fx2_apply.STEPS["og30p2560"], ("L13", "NH5", "L16", "NT19", "S16"))
+        self.assertEqual(fx2_apply.STEPS["putback-30p2560"], ("S17", "NT20", "L17", "NH6", "L14"))
+        self.assertEqual(fx2_apply.STEPS["og30p2560-h488"], fx2_apply.STEPS["og30p2560"])
+        self.assertEqual(fx2_apply.STEPS["putback-og30p2560-h488"], fx2_apply.STEPS["putback-30p2560"])
+        self.assertEqual(fx2_apply.STEPS["og30p2560-h480"], ("L13", "NK5", "L16", "NT19", "S16"))
+        self.assertIn("NT5", fx2_apply.fx2_run.PINS)
+        self.assertIn("NT6", fx2_apply.fx2_run.PINS)
+
+        for form in ("og30p2560", "og30p2560-h488", "og30p2560-h480", "og30p4992", "og30p5248", "og30p5376"):
+            buf = io.StringIO()
+            with (
+                mock.patch.object(sys, "argv", ["fx2_apply.py", form]),
+                mock.patch.object(fx2_apply, "last_family", return_value=None),
+                mock.patch.object(fx2_apply, "one_session_apply", return_value=None),
+                mock.patch("builtins.input", side_effect=["1.01", "YES"]),
+                contextlib.redirect_stdout(buf),
+            ):
+                fx2_apply.main()
+            out = buf.getvalue()
+            self.assertIn("30p (29.97p)", out, form)
+            self.assertIn("XAVC S 4K", out, form)
+            self.assertNotIn("24p (23.98p)", out, form)
+            self.assertEqual(fx2_apply.MOVIE, "MOVIE (the Still/Movie switch on MOVIE; File Format XAVC S 4K, 30p (29.97p))")
 
     def test_cli_selftest_desktop_and_launchers(self):
         for args in (

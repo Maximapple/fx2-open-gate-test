@@ -2,7 +2,7 @@
  "design": "ogfile2560_hs_s_30_fx2_v1",
  "based_on": "ogfile2560_hs_s_fx2_v2",
  "build": "fx2_101",
- "status": "OFFLINE-EMULATED ONLY - not yet tested on physical hardware",
+ "status": "HARDWARE-VERIFIED (partial) on 1 NTSC FX2 1.01 (2026-12-16, with NH5 @yanispap 9b38bc3: XAVC S 4K 30p 100M 4:2:0 8-bit, 50.05 s / 1,500 frames, 0 errors, 0 holds; 4:2:2 10-bit & long takes untested; XAVC HS 4K has no 30p on FX2)",
  "note": "3840x2560 open gate for XAVC HS 4K and XAVC S 4K including NTSC 29.97p (rate code 2), MP4 headers 3840x2560",
  "artifact_sha256": {
   "libmpr.so": "c749bfaf0bf66421509870458c26ba89599083bdc08f2d6d36c2e8cb30ef2950",
