@@ -421,3 +421,16 @@ Everything below is in the desktop window, in the phone app and as launchers. Co
 - **Viewfinder at 3:2** (pull request 23, ran on a PAL FX2): `--evf32` after the screen step (E16; E17 puts it back). Not together with the De-Squeeze Display menu.
 
 **30p is not set up.** Please report what ran, with the camera_private folders.
+
+## Wave 4.1: FF 4K 60p/50p, 3.5K OG/HD & 5.8K PAL 50p (RAM-only)
+
+**Status: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Four atomic pinned RAM-only steps (`ff4k60-58k50` / `putback-ff4k60-58k50`, launchers `ff4k60_58k50_apply` and `ff4k60_58k50_putback`):
+
+- `FC16` / `FC17` (`ff4k60_58k50_fx2_cave_v1`): 49 dead UART shell caves in `cpapp-b.bin` (14 spans, 19,596 B)
+- `FK16` / `FK17` (`ff4k60_58k50_fx2_commit_v1`): 62 CP ROM hook words + `.rodata` pointers (`0xDF6248`, `0xDF6308`, `0xE9448C`)
+- `FM19` / `FM20` (`og35k_mpr_av_fx2_v1`): `av-cam.bin` + `libmpr.so`
+- `FU36` / `FU37` / `FU38` (`extfmt_fx2_v1`): `appFw.so` Extended Format RAM menu
+
+Exposes uncropped Full-Frame 4K 60p/50p (`0x5002`, `0xA6`), 3.5K Open Gate (`0xA7`, `3456x2304`), 3.5K HD (`0xA8`, `3456x1944`), and 5.8K PAL 50p (`0x0882`, `0xA9`/`0xAA`). Zero flash, zero NVRAM `BKID 0x00030072`, zero start-up loader changes. See `contrib/fx2/ff4k60_58k50/README.md`.

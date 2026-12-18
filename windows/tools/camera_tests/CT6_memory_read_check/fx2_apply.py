@@ -163,6 +163,11 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
+# Wave 4.1 (2026-12-18): Uncropped FF 4K 60p/50p (0x5002, plan 0xA6), 3.5K OG/HD (0xA7/0xA8),
+# and 5.8K PAL 50p (0x0882, plans 0xA9/0xAA) in 4 atomic volatile RAM-only steps.
+# Zero flash, zero NVRAM BKID 0x00030072. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+STEPS["ff4k60-58k50"] = ("FC16", "FK16", "FM19", "FU37")
+STEPS["putback-ff4k60-58k50"] = ("FU38", "FM20", "FK17", "FC17")
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -173,11 +178,14 @@ HEVC25_FORMS = ("og2560", "og57", "og5760x4224", "og6144x3968", "og69",
 # S-I encoder step in the S-I forms: O19 / O20 at 3840x2560 (ogfilesih2560p1_fx2_v1), R19 / R20 at 5760x3840 (ogfilesih57p1_fx2_v1). NOT YET RUN ON AN FX2.
 SI_HEVC = {"I19": "O19", "I20": "O20", "G19": "R19", "G20": "R20"}
 SI_HEVC_FORMS = ("og2560si", "og57si", "putback-2560si", "putback-57si")
-TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og2560si", "og57si") + tuple(BEYOND) + ("hevc25", "og69")
+TESTS = ("test1", "test2", "test3", "test4", "squeeze", "test5", "test6", "og2560", "test7", "og57", "og2560si", "og57si") + tuple(BEYOND) + ("hevc25", "og69", "ff4k60-58k50")
 SIZE_OF = {"og2560": "3840x2560", "og2560si": "3840x2560", "test7": "3840x2560", "og57": "5760x3840", "og57si": "5760x3840", "og69": "6912x2880",
            "og5760x4224": "5760x4224", "og6144x3968": "6144x3968", "og6144x4096": "6144x4096", "og6528x4224": "6528x4224",
-           "og6528x4288": "6528x4288", "hevc25": "3840x2160"}
+           "og6528x4288": "6528x4288", "hevc25": "3840x2160", "ff4k60-58k50": "3840x2160 / 3456x2304 / 3456x1944 / 5760x3240"}
 NEWKIT = {
+    "ff4k60-58k50": "Uncropped FF 4K 60p/50p (0x5002, 0xA6), 3.5K OG (0xA7, 3456x2304), 3.5K HD (0xA8, 3456x1944), and 5.8K PAL 50p (0x0882, 0xA9/0xAA) "
+                    "via Extended Format RAM menu in 4 atomic RAM-only steps (FC16 -> FK16 -> FM19 -> FU37). Zero flash, zero NVRAM BKID 0x00030072. "
+                    "OFFLINE-EMULATED ONLY — not yet tested on physical hardware.",
     "og5760x4224": "open gate beyond 5.7K: 5760x4224 (pixel aspect 1.100). Each size ran on a PAL FX2 1.01 on 2026-11-28 (a contributor's pull request 18).",
     "og6144x3968": "open gate beyond 5.7K: 6144x3968 (pixel aspect 0.969). Ran on a PAL FX2 1.01 on 2026-11-28 (pull request 18).",
     "og6144x4096": "open gate beyond 5.7K: 6144x4096 (3:2, square pixels; output units 32.5 MB). Ran on a PAL FX2 1.01 on 2026-11-28 (pull request 18). "
@@ -707,7 +715,11 @@ def main():
                          "the check then runs in the same session). Nothing was sent." % ("does not exist" if chk is None else "(%s) does not say READY" % chk[0]))
     say()
     say("This WRITES into the running camera's memory (not its firmware, not its settings).")
-    if a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
+    if a.what == "ff4k60-58k50":
+        say("This is ff4k60-58k50 (%s): %s" % (" + ".join(steps), NEWKIT[a.what]))
+        say("  Camera settings: XAVC HS 4K via Extended Format menu (NTSC 59.94p / PAL 50p), APS-C/Super 35 Off, S&Q off.")
+        say("  Volatile RAM-only: zero flash, zero NVRAM BKID 0x00030072. Battery out (10 s) or putback-ff4k60-58k50 restores stock.")
+    elif a.what in NEWKIT:                             # pull requests 18 / 19 (2026-12-01: forms of this kit)
         say("This is %s (%s): %s" % (a.what, " + ".join(steps), NEWKIT[a.what]))
         say("  Camera settings: NTSC/PAL Selector PAL, File Format XAVC S 4K, 25p, APS-C/Super 35 Off, S&Q off, SteadyShot Off for a first run.")
         if a.what in BEYOND:
