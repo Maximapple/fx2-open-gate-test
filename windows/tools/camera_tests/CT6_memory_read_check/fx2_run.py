@@ -203,8 +203,37 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+# ARRI LogC4/AWG4 and RED Log3G10/RWG (contrib/fx2/arri_red_curves/build_arri_red_curves_fx2.py;
+# ported from ArcaneLantern/fx2-open-gate-test#34; OFFLINE-EMULATED ONLY — not yet tested on physical hardware).
+WRITE_STEPS.update({
+    "LC16": ("libJit_fx2_LC16.so", "4ca5d937b301f6ab8af63114b8566898152e6451ef3d640aade8e9bb8969fd3f", "apply logc4_fx2_v1 (ARRI LogC4 in place of S-Log3: 7 gamma LUT records, 903 words, 36 guards, line-batched; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "LC17": ("libJit_fx2_LC17.so", "0b467826189b5c500562ec4a3e8b3e2aef8145f951e8a0fbd147c4d7a4f5eb6f", "put back logc4_fx2_v1 (restore stock S-Log3 gamma LUT records; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "AW16": ("libJit_fx2_AW16.so", "c45540c41cf1b9678f919ace7914861f6108b5468a8582b9555a82bb97788282", "apply awg4_fx2_v1 (ARRI Wide Gamut 4 in place of S-Gamut3.Cine: Table A, 39 words, 7 guards in backup block 0x02a4000d; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "AW17": ("libJit_fx2_AW17.so", "067a612218be29a8ccf427a73125c96b86b1739030ba9ba604874015385827a2", "put back awg4_fx2_v1 (restore stock S-Gamut3.Cine Table A in backup block 0x02a4000d; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "LG16": ("libJit_fx2_LG16.so", "f8d19abdb5bde3e4e343f41420762efebcaa0559ec643b547b19edc137c42929", "apply log3g10_fx2_v1 (RED Log3G10 v3 in place of S-Log3: 7 gamma LUT records, 903 words, 36 guards, line-batched; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "LG17": ("libJit_fx2_LG17.so", "1ceefd7164a6eb674af75fb82121f7ecfde20659cfab9a1aecb5e4aa5893bf19", "put back log3g10_fx2_v1 (restore stock S-Log3 gamma LUT records; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "RW16": ("libJit_fx2_RW16.so", "48cb0f61250d64a33922ab37b7b150ab87e10e5667f1c7a0dea607366f380894", "apply rwg_fx2_v1 (REDWideGamutRGB in place of S-Gamut3.Cine: Table A, 39 words, 7 guards in backup block 0x02a4000d; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+    "RW17": ("libJit_fx2_RW17.so", "1a6e655104b6283e27540342e4a391c150c6a3e58a5f264484a294fa0f4ef940", "put back rwg_fx2_v1 (restore stock S-Gamut3.Cine Table A in backup block 0x02a4000d; OFFLINE-EMULATED ONLY — not yet tested on physical hardware)"),
+})
+
+PREFIX_BASES = {
+    "L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100,
+    "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900,
+    "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800,
+    "R": 4100, "O": 4200, "C": 4300,
+    "LC": 5600, "AW": 5700, "LG": 5800, "RW": 5900,
+}
+
+
+def step_prefix(key):
+    m = re.fullmatch(r"([A-Z]+)\d+", key)
+    if m and m.group(1) in PREFIX_BASES:
+        return m.group(1)
+    return key[0]
+
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: PREFIX_BASES[step_prefix(k)] + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records

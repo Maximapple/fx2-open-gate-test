@@ -163,6 +163,26 @@ STEPS["putback-hevc25"] = ("s25E", "rdE")
 # only, headers 6912x2880; --no-meta: CF19, the classic step that recorded on the A7 IV), S16. NOT YET RUN ON AN FX2.
 STEPS["og69"] = ("L13", "C5", "C16", "C19", "S16")
 STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
+# ARRI LogC4/AWG4 and RED Log3G10/RWG (contrib/fx2/arri_red_curves/build_arri_red_curves_fx2.py;
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware). Gamma curves are volatile RAM-only;
+# Table A lives in backup block 0x02a4000d (RAM 0x163fbcc), so run putback before power-off if flushed.
+CURVE_STEPS = {
+    "arri-look": ("LC16", "AW16"),
+    "arri-look-putback": ("AW17", "LC17"),
+    "red-look": ("LG16", "RW16"),
+    "red-look-putback": ("RW17", "LG17"),
+    "logc4": ("LC16",),
+    "logc4-putback": ("LC17",),
+    "awg4": ("AW16",),
+    "awg4-putback": ("AW17",),
+    "log3g10": ("LG16",),
+    "log3g10-putback": ("LG17",),
+    "rwg": ("RW16",),
+    "rwg-putback": ("RW17",),
+}
+STEPS.update(CURVE_STEPS)
+CURVE_APPLY_FORMS = ("arri-look", "red-look", "logc4", "awg4", "log3g10", "rwg")
+CURVE_PUTBACK_FORMS = ("arri-look-putback", "red-look-putback", "logc4-putback", "awg4-putback", "log3g10-putback", "rwg-putback")
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -684,7 +704,7 @@ def main():
             raise SystemExit("--dsq-menu goes with a form that has the screen step S16 (apply, screen, squeeze, og2560, og57, og2560si, og57si) or "
                              "its put back S17 (putback, screen-putback, putback-2560, putback-57 and the S-I put backs), not with --no-screen: the "
                              "menu drives the preview lines S16 sets up. Nothing was sent.")
-    applying = a.what in ("apply", "screen") + TESTS
+    applying = a.what in ("apply", "screen") + TESTS + CURVE_APPLY_FORMS
     closing = a.what in ("apply", "screen") + TESTS
     for k in steps:                                  # every library must be the pinned one before anything starts
         name, sha = fx2_run.PINS[k][:2]              # (a write step's PINS entry is its file and SHA-256; so is an app-code step's)
@@ -717,6 +737,12 @@ def main():
         else:
             say("  Record Setting 140M 4:2:2 10-bit (HEVC 4K 25p 4:2:2 10-bit exists at 140M and 100M). While it is live every XAVC S 4K 4:2:2 10-bit recording is HEVC:")
             say("  do not use XAVC S 4K 24p at 200M or 280M. Without a battery pull: the put back form (putback-hevc25).")
+    elif a.what in CURVE_APPLY_FORMS + CURVE_PUTBACK_FORMS:
+        say("This is %s (%s): ARRI LogC4/AWG4 or RED Log3G10/RWG in place of S-Log3 / S-Gamut3.Cine." % (a.what, " + ".join(steps)))
+        say("  STATUS: OFFLINE-EMULATED ONLY — not yet tested on physical hardware.")
+        say("  Set Picture Profile Gamma = S-Log3 and Color Mode = S-Gamut3.Cine. Each step refuses competing looks and checks all guards.")
+        if any(k in steps for k in ("AW16", "AW17", "RW16", "RW17")):
+            say("  Table A lives in coprocessor backup block 0x02a4000d (RAM 0x163fbcc): run putback before power-off if the camera flushes backup RAM.")
     elif a.what == "og69":
         say("This is og69 (%s): the 6.9K state, a 6912x2880 (2.4:1) file of the whole 3:2 sensor area squeezed vertically (rows reduced 1.6 times, every column)," % " + ".join(steps))
         say("  for 1.6x anamorphic lenses: square pixels, no de-squeeze in post; with an ordinary lens the picture looks stretched sideways. The A7 IV's state (F908, XAVC HS 4K 24p)")

@@ -122,6 +122,16 @@ for L in 19 20; do
   "${CC[@]}" -DLEVEL=$L '-DMP_H="expected_mp_ogfile69_fx2_v1.h"' -DAVCAM_PHYS=0x401000000UL readcheck.c -o "$H/libJit_fx2_CF$L.so"
 done
 for N in C5 C6 CP5 CP6 C16 C17 C19 C20 CF19 CF20; do echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (6.9K)"; done
+# ARRI LogC4/AWG4 and RED Log3G10/RWG (contrib/fx2/arri_red_curves/build_arri_red_curves_fx2.py; OFFLINE-EMULATED ONLY — not yet tested on physical hardware):
+# LC16/17 = logc4_fx2_v1 (903 words, 36 guards, -DLINE_BATCH), AW16/17 = awg4_fx2_v1 (39 words, 7 guards in 0x02a4000d),
+# LG16/17 = log3g10_fx2_v1 (903 words, 36 guards, -DLINE_BATCH), RW16/17 = rwg_fx2_v1 (39 words, 7 guards in 0x02a4000d).
+for L in 16 17; do
+  "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_logc4_fx2_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx2_LC$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_awg4_fx2_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx2_AW$L.so"
+  "${CC[@]}" -DLEVEL=$L -DLINE_BATCH '-DWORDS_H="expected_words_log3g10_fx2_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx2_LG$L.so"
+  "${CC[@]}" -DLEVEL=$L '-DWORDS_H="expected_words_rwg_fx2_v1.h"' readcheck.c "$SEN" -o "$H/libJit_fx2_RW$L.so"
+done
+for N in LC16 LC17 AW16 AW17 LG16 LG17 RW16 RW17; do echo "$(sha256sum "$H/libJit_fx2_$N.so" | cut -d' ' -f1) $(stat -c %s "$H/libJit_fx2_$N.so") $N (ARRI/RED)"; done
 cd "$H"
 # Pull request 19 of the public repo (merged 2026-11-29): HEVC at 25p on PAL (../hevc25p.md). rdhevc.c / s25hevc.c include fx2read.c (built
 # with FX2READ_NO_CTOR) and change one instruction of appFw.so's code; -DHS_MODE=1 applies, 0 puts back. They rebuild byte for byte (2026-11-29).

@@ -343,6 +343,34 @@
     "--si-hevc"
    ],
    "text": "Put back open_gate_5760x3840_si_hevc_test without a cold boot."
+  },
+  {
+   "name": "ARRI LogC4 + AWG4 look (OFFLINE-EMULATED ONLY)",
+   "args": [
+    "arri-look"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Replaces S-Log3 gamma with ARRI LogC4 (LC16, 903 words, 36 guards) and S-Gamut3.Cine Table A with ARRI Wide Gamut 4 (AW16, 39 words, 7 guards in backup block 0x02a4000d / RAM 0x163fbcc). Set Picture Profile Gamma = S-Log3 and Color Mode = S-Gamut3.Cine. Run arri-look-putback to restore S-Gamut3.Cine before power-off if backup RAM is flushed."
+  },
+  {
+   "name": "Put back ARRI LogC4 + AWG4",
+   "args": [
+    "arri-look-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Restores stock S-Gamut3.Cine Table A (AW17) and S-Log3 gamma LUT records (LC17)."
+  },
+  {
+   "name": "RED Log3G10 + RWG look (OFFLINE-EMULATED ONLY)",
+   "args": [
+    "red-look"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Replaces S-Log3 gamma with RED Log3G10 v3 (LG16, 903 words, 36 guards) and S-Gamut3.Cine Table A with REDWideGamutRGB (RW16, 39 words, 7 guards in backup block 0x02a4000d / RAM 0x163fbcc). Set Picture Profile Gamma = S-Log3 and Color Mode = S-Gamut3.Cine. Run red-look-putback to restore S-Gamut3.Cine before power-off if backup RAM is flushed."
+  },
+  {
+   "name": "Put back RED Log3G10 + RWG",
+   "args": [
+    "red-look-putback"
+   ],
+   "text": "OFFLINE-EMULATED ONLY — not yet tested on physical hardware. Restores stock S-Gamut3.Cine Table A (RW17) and S-Log3 gamma LUT records (LG17)."
   }
  ],
  "choices": [
