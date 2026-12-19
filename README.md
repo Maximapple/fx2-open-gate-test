@@ -421,3 +421,9 @@ Everything below is in the desktop window, in the phone app and as launchers. Co
 - **Viewfinder at 3:2** (pull request 23, ran on a PAL FX2): `--evf32` after the screen step (E16; E17 puts it back). Not together with the De-Squeeze Display menu.
 
 **30p is not set up.** Please report what ran, with the camera_private folders.
+
+## Optional: Third-Party E-Mount Lens Filter Bypass (`lensaf_fx2_v1`)
+
+> **OFFLINE-EMULATED ONLY — not yet tested on physical hardware.**
+
+Optional, strictly RAM-only coprocessor step (`readcheck.c` LEVEL 16 apply / LEVEL 17 put back) that makes `cp_Mount_IsModelIdFiltered` always return `0` (ILME-FX2 1.01, site `0xb377d8`, `41f23a40` -> `00207047`, 13 callers). Zero flash writes; cleared on battery pull / cold boot. See [`contrib/fx2/lensaf/README.md`](contrib/fx2/lensaf/README.md).
