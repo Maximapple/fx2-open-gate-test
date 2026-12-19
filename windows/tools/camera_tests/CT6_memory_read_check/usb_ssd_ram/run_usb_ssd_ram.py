@@ -28,7 +28,7 @@ import fx2_run as FX2  # noqa: E402
 FIRMWARE = "1.01"
 MODEL = "ILME-FX2"
 LIB_PATH = HERE / "libJit_fx2_usb_ssd_ram.so"
-LIB_SHA256 = "885d577ef3ecc15ec7988a13baa6141f6e5ac63f9014946a9a3540723187ca7b"
+LIB_SHA256 = "dfdee9b50cd362a548cb2a7509cfcecf2bf84788e0da5c3dfd2c960f30747375"
 DEVINFO = CT6 / "helper_fx2" / "DeviceInfo.xml"
 OUT_ROOT = HERE / "out"
 
