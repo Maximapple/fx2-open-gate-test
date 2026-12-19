@@ -1,0 +1,11 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+desqueeze_af_fx2_v1 (d43..d49, strictly in-place, XN=0, 0 tail bytes)
+AF: 0x12853c..0x128614 (188 B), TRK: 0x129934..0x129a04 (148 B)
+PASS ARM32 Thumb-2 + VFP + XN=1: HDMI valid/OOB AF & TRK + bypass gates
+d43: libJit_fx2_d43.so 15136 B sha256=b30d47021471db2f
+d44: libJit_fx2_d44.so 16848 B sha256=57a7ec280ee359e5
+d45: libJit_fx2_d45.so 16848 B sha256=b0be28fcda287bd3
+d46: libJit_fx2_d46.so 18016 B sha256=cc1652eb26964fde
+d47: libJit_fx2_d47.so 18016 B sha256=85fc7449ef33da10
+d48: libJit_fx2_d48.so 16848 B sha256=165e886cd5fef922
+d49: libJit_fx2_d49.so 16848 B sha256=80ffe7ed335845f5
