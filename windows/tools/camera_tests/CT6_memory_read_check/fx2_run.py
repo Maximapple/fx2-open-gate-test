@@ -216,10 +216,12 @@ WRITE_STEPS.update({
     "FU36": ("libJit_fx2_FU36.so", "6a6387771776e683cc27f15ea18bee12075a9f37c164971ada25a8bf613b57b4", "read-only check extfmt_fx2_v1 (appFw.so Extended Format menu sites; OFFLINE-EMULATED ONLY)"),
     "FU37": ("libJit_fx2_FU37.so", "a12396fa775a011565613db808c6e3cb3d3ad063cfb8a07b5280cc4c2a9dd454", "apply extfmt_fx2_v1 (appFw.so Extended Format RAM menu; OFFLINE-EMULATED ONLY)"),
     "FU38": ("libJit_fx2_FU38.so", "1c1ecab0fa469c7eb18b66c9d76c6188b0747516148a604c7bc289c503d96661", "put back extfmt_fx2_v1"),
+    "LK16": ("libJit_fx2_lutck_apply.so", "6b38dbfdf708426300ebb1e239d2d30e558c52cc955607fdded233a728500bfb", "apply lutck_fx2_v1 (Display LUT Switch 0x576 + Select LUT 0x1e7; Still=0; OFFLINE-EMULATED ONLY)"),
+    "LK17": ("libJit_fx2_lutck_putback.so", "ac159661fc64b2df6d29cc57679b1c2a6923118205432ae70a14551c415225bd", "put back lutck_fx2_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
 })
 
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800}
+_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400}
 LEVELS.update({k: (_LEVEL_BASES[k[:2]] if k[:2] in _LEVEL_BASES else _LEVEL_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):

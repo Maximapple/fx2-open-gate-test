@@ -168,6 +168,8 @@ STEPS["putback-69"] = ("S17", "C20", "C17", "C6", "L14")
 # Zero flash, zero NVRAM BKID 0x00030072. OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
 STEPS["ff4k60-58k50"] = ("FC16", "FK16", "FM19", "FU37")
 STEPS["putback-ff4k60-58k50"] = ("FU38", "FM20", "FK17", "FC17")
+STEPS["lut-custom-keys"] = ("LK16",)
+STEPS["lut-custom-keys-putback"] = ("LK17",)
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
