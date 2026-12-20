@@ -228,11 +228,16 @@ WRITE_STEPS.update({
     "RT17": ("libJit_fx2_rt300_putback.so", "37c6cca7d09efb7bec1db0eccb0ae318f03a99dadca2652a781b5d257b490b56", "put back og_rt300_fx2_v1 (restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
     "IR16": ("libJit_fx2_ibisroll_apply.so", "c4a8e00db9438f63d6e83b0f427466bdc51d2fc5d6233a2dbdd68f4974ea8f1a", "apply ibisroll_fx2_v1 (IBIS roll lock 6g/3w @ 0xb49520/0xb49d96/0xb49da2; OFFLINE-EMULATED ONLY)"),
     "IR17": ("libJit_fx2_ibisroll_putback.so", "7b2281a1a50f4a43470b4ac5808fb80d324646c1cfdc16e26291b76a4d33a69f", "put back ibisroll_fx2_v1 (restore stock IBIS roll lock sites; OFFLINE-EMULATED ONLY)"),
+    # Wave 28C: hfr-fallback (CP cave 0xccc700 210/256 B + libmpr.so cave 0x6e740 400/400 B, DT_NEEDED=[]; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY).
+    "HF16": ("libJit_fx2_hfr_cp_apply.so", "00193b82e5d0b939cd1194dfda25909cd1eda6fa02d78e81808c5eab7762bc62", "apply hfr_cp_fx2_v1 (HFR fallback CP 210/256 B cave @ 0xccc700; conflicts w/ xml3x2; OFFLINE-EMULATED ONLY)"),
+    "HF17": ("libJit_fx2_hfr_cp_putback.so", "11a74d0d733630ee4bb4633d96b8db62bca913fb42a9bd76e2102bcd9f73784e", "put back hfr_cp_fx2_v1 (restore stock CP HFR hooks & cave; OFFLINE-EMULATED ONLY)"),
+    "HM16": ("libJit_fx2_hfr_mpr_apply.so", "14d3a578de1e6e7d277839ea8c7305e71898b4d0ced987c49135f3b200b5808d", "apply hfr_mpr_fx2_v1 (HFR fallback libmpr.so 400/400 B cave @ 0x6e740; DT_NEEDED=[]; OFFLINE-EMULATED ONLY)"),
+    "HM17": ("libJit_fx2_hfr_mpr_putback.so", "29f9c8a9c1591498f74327c2ffe659e099bf456fbf71d04bf9b47cddce6c3332", "put back hfr_mpr_fx2_v1 (restore stock libmpr.so HFR hooks & cave; OFFLINE-EMULATED ONLY)"),
 })
 
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400, "HL": 7500, "DC": 7600, "DP": 7800, "RT": 8500, "IR": 8600}
-STEP_LEVEL_NUM = {"RT16": "8516", "RT17": "8517", "IR16": "8616", "IR17": "8617"}
+_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400, "HL": 7500, "DC": 7600, "DP": 7800, "RT": 8500, "IR": 8600, "HF": 8700, "HM": 8710}
+STEP_LEVEL_NUM = {"RT16": "8516", "RT17": "8517", "IR16": "8616", "IR17": "8617", "HF16": "8716", "HF17": "8717", "HM16": "8726", "HM17": "8727"}
 LEVELS.update({k: (_LEVEL_BASES[k[:2]] if k[:2] in _LEVEL_BASES else _LEVEL_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
