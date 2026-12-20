@@ -1,0 +1,9 @@
+OFFLINE-EMULATED ONLY — not yet tested on physical hardware
+design: hbr_fx2_v1 (FX2 1.01)
+e19: libJit_fx2_e19.so 27560 B sha256=7e5f212a0f8955c97da33d02db423456a44b9fa795dca007be8fa363103d8be9
+e20: libJit_fx2_e20.so 27568 B sha256=831cbd068fc88bdd69f6e7ff1bce26efc952185ae548aaafa2015aa2c87c5317
+PASS apply: 0B lm + 458B av writes (160 sites, 40 profiles: 16x 300M/L6.1 + 24x 200M/L6.0)
+PASS reapply: 0 writes (idempotent)
+PASS putback: bit-exact stock (0 lm + av restored writes)
+PASS 1-bit flip refusals: 204/204 (0 writes)
+PASS 4224-width conflict refusal: 0 writes

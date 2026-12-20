@@ -1,0 +1,40 @@
+{
+ "design": "desqueeze_af_fx2_gate_v1",
+ "camera": "FX2 1.01",
+ "target_binary": "cpapp-b.bin",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "tail_bytes_used": 0,
+ "xn_compliant": true,
+ "sites": [
+  {
+   "ram_address": "0x12853c",
+   "old": "b0ee423b",
+   "new": "00f06ab8",
+   "note": "GATE AF"
+  },
+  {
+   "ram_address": "0x129934",
+   "old": "01380728",
+   "new": "00f067b8",
+   "note": "GATE TRK"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0x12852c",
+   "bytes": "8cee0b1b615880ee0b2b22ee0d2b0139"
+  },
+  {
+   "ram_address": "0x128614",
+   "bytes": "012006b0bdec0c8b5df804bbf0bd00bf"
+  },
+  {
+   "ram_address": "0x129924",
+   "bytes": "20ee0ccbb0ee4cbb0dee0fbb75f1fbf3"
+  },
+  {
+   "ram_address": "0x129a06",
+   "bytes": "0125284606b0bdec108b5df8048bf0bd"
+  }
+ ]
+}
