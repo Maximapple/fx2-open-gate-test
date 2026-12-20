@@ -1,9 +1,9 @@
 {
   "design": "dualbaseiso_fx2_v1",
   "build": "fx2_101",
-  "camera": "ZV-E1, firmware 2.02",
+  "camera": "ILME-FX2, firmware 1.01",
   "title": "Dual Base ISO Toggle (OFFLINE-EMULATED ONLY): Trash/Delete or Switch Base ISO custom key toggles 800 <-> 4000 in Movie",
-  "generated_by": "contrib/zv-e1/dualbaseiso/build_dualbaseiso.py",
+  "generated_by": "contrib/fx2/dualbaseiso/build_dualbaseiso.py",
   "artifact_sha256": {
     "appFw.so": "b111be7d3cc36bd031e8a67e36d2b870d6833c1c8326a5b26b72e1b38619a17f"
   },
