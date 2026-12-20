@@ -13,3 +13,6 @@ Thumbs.db
 desktop.ini
 .vscode/
 .idea/
+.pytest_cache/
+.zig-cache/
+windows/tools/camera_tests/CT6_memory_read_check/helper_fx2/sdboot/emu/out/

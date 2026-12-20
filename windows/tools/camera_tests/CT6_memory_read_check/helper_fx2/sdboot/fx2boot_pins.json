@@ -1,0 +1,393 @@
+{
+ "build": "fx2boot_v2",
+ "model": "ILME-FX2",
+ "firmware": "1.01",
+ "firmware_version_txt": "45002_02.2025101101",
+ "readcheck_c_sha256_of_generated_source": "cc57db61154f16169201b28d6d40d4129544b8fc3e1fec0656ca4daa5a5fecf2",
+ "fx2read_c_sha256_of_generated_source": "43bf3dfa98d654eb4ed5423f590198461bc85505d42063b37b02519ced1d9fde",
+ "stage_order": [
+  "SD1",
+  "SD2",
+  "SD3",
+  "SD4",
+  "SD5",
+  "SD6",
+  "SD7",
+  "SD8",
+  "SD9",
+  "SD10",
+  "SD11",
+  "SD12",
+  "SD13",
+  "SD14",
+  "SD15",
+  "SD16",
+  "SD17",
+  "SD18",
+  "SD19",
+  "SD20",
+  "SD21"
+ ],
+ "plans": {
+  "check": "SD61",
+  "og2560": "L13 H5 L16 SD62 S16",
+  "og2560pal": "L13 P5 L16 SD62 S16",
+  "og2560nometa": "L13 H5 L16 SD66 S16",
+  "squeeze": "SD63 L13 L5 S16",
+  "og57": "L13 K5 K16 SD64 S16",
+  "og57pal": "L13 J5 K16 SD64 S16",
+  "og57nometa": "L13 K5 K16 SD67 S16"
+ },
+ "backs": {
+  "check": "",
+  "og2560": "SD63",
+  "og2560pal": "SD63",
+  "og2560nometa": "SD63",
+  "squeeze": "SD63",
+  "og57": "SD65",
+  "og57pal": "SD65",
+  "og57nometa": "SD65"
+ },
+ "files": {
+  "fx2boot_helper": {
+   "sha256": "0189a0c83044253dcbe84c0c11985ddc8376fe6fac00ec5c678d337a861b4562",
+   "size": 35112
+  },
+  "fx2boot_cp.so": {
+   "sha256": "21b4ae0cd5e387025610b0b7a22e75ac91942798d1129879c73834c8e2db246e",
+   "size": 6064
+  },
+  "fx2boot_hook.so": {
+   "sha256": "4c35420ce9cdae153daa4e8c220b601ea07c4bf4101b7aeca41dfeff69a514b3",
+   "size": 7816
+  },
+  "libJit_fx2_SD61.so": {
+   "sha256": "1aebd9ec23017d7cac82087c22c970b5b00e32b3e17c4fe7c23d370f15262677",
+   "size": 64552
+  },
+  "libJit_fx2_SD60.so": {
+   "sha256": "66e0cf25d67f69dcf2102292e0c29da0dcd4a56e9a7f61e89faa52d608595b4d",
+   "size": 26848
+  },
+  "libJit_fx2_SD62.so": {
+   "sha256": "43e2fdaf3c5a61f9b011614083a67047926e33294171ffca1f87fc1b3f981c20",
+   "size": 27656
+  },
+  "libJit_fx2_SD63.so": {
+   "sha256": "5a193e9497ede6ed0ff5428621ec5a5df24da167d9d2072e08f9cbcf0ed60ad5",
+   "size": 27664
+  },
+  "libJit_fx2_SD64.so": {
+   "sha256": "3e19c1df535f1fbb1fc45736590f8bc18edfdbcbf2287fa418df672435c75fb6",
+   "size": 36896
+  },
+  "libJit_fx2_SD65.so": {
+   "sha256": "5fc37bcc25a09341aa995bf06354b53f8b4586ec0c5e33d924d3195d4ae7dbb1",
+   "size": 36904
+  },
+  "libJit_fx2_SD66.so": {
+   "sha256": "b850d03f97ec6deb33036986510ab768e1b6325ffc399a6dc048567e6d1e9f0d",
+   "size": 27240
+  },
+  "libJit_fx2_SD67.so": {
+   "sha256": "e0bc671c8c4cfedd2c5a1497f2012e5180fb0b20ac4c7961a23ed5dadcff8e0d",
+   "size": 35416
+  },
+  "libJit_fx2_L13.so": {
+   "sha256": "c99682a38445ad82974b94527da56f8ac8caec860a7c5b64ae3e6ba2992f1d4f",
+   "size": 19832
+  },
+  "libJit_fx2_H5.so": {
+   "sha256": "47be321cecb37fcba26c0e2b7e8017c931ad339d37bf4e131d3d46f3ed6f7bf5",
+   "size": 31680
+  },
+  "libJit_fx2_P5.so": {
+   "sha256": "b3b6094d843d59c514e67915019025dba7f23830051648334ee2a81e5f4653d9",
+   "size": 31696
+  },
+  "libJit_fx2_L5.so": {
+   "sha256": "724174438d0aaeae8c4ba1f611371cade6f7224c11c8b1441bd84e11107cafa9",
+   "size": 31680
+  },
+  "libJit_fx2_L16.so": {
+   "sha256": "744dd7eb1b8f0cd79fde6f508b39988e9c92bc37ef1f10f30783ce2ae2ee441a",
+   "size": 16232
+  },
+  "libJit_fx2_S16.so": {
+   "sha256": "dd8bb759cef4dc8f9b3c63722d3c51036217bb67bda5967c88ca093d8b8f9df0",
+   "size": 17368
+  },
+  "libJit_fx2_K5.so": {
+   "sha256": "fb776e4a4550def3066cd1680ecc981524ffcf8a656a60dd81d100a83393883d",
+   "size": 31680
+  },
+  "libJit_fx2_J5.so": {
+   "sha256": "189f919aabbda9ebfa0fab2c659d9f43f080ec91851f9c3662722cfdef28c805",
+   "size": 31680
+  },
+  "libJit_fx2_K16.so": {
+   "sha256": "a175e9a5cf8cc3aff600051316f67146ee1eb829898d94cebef390bfbbaf4252",
+   "size": 16824
+  }
+ },
+ "steps": {
+  "SD1": {
+   "file": "libJit_fx2_SD1.so",
+   "sha256": "96ad549de224af5a5bd6ac97f52f92abe80251ff8bc3ab6caf41f3786fbdef19",
+   "size": 42016,
+   "what": "RAM only: bring fx2boot_helper (35112 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD2": {
+   "file": "libJit_fx2_SD2.so",
+   "sha256": "dc082fcace51e3eae1dec323c004dfb1fd8f11f40d04b1b06f148bebdca90396",
+   "size": 12888,
+   "what": "RAM only: bring fx2boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD3": {
+   "file": "libJit_fx2_SD3.so",
+   "sha256": "134ed68f19f928ef91679c74f7120cb4e06bc410b8e18be7fb10f5a46d5b9ae5",
+   "size": 14728,
+   "what": "RAM only: bring fx2boot_hook.so (7816 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD4": {
+   "file": "libJit_fx2_SD4.so",
+   "sha256": "a9d289ce6060a908c55a9aa9a3758b2c0480bae2e05049d4263d41cf30d3e2b6",
+   "size": 62800,
+   "what": "RAM only: bring libJit_fx2_SD61.so (64552 bytes, piece 1 of 2) of the start-up loader to the camera's RAM disk"
+  },
+  "SD5": {
+   "file": "libJit_fx2_SD5.so",
+   "sha256": "cabd5cfa0d1e65dcaba37434902d98b30558a41d0befeb5d91769dbf6e432e5a",
+   "size": 15944,
+   "what": "RAM only: bring libJit_fx2_SD61.so (64552 bytes, piece 2 of 2) of the start-up loader to the camera's RAM disk"
+  },
+  "SD6": {
+   "file": "libJit_fx2_SD6.so",
+   "sha256": "a65a7bcef5a347b69f670e277ad0a77fdf6f9817ad504fa00b30d93438f94055",
+   "size": 33696,
+   "what": "RAM only: bring libJit_fx2_SD60.so (26848 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD7": {
+   "file": "libJit_fx2_SD7.so",
+   "sha256": "f06bddc05189a0eb60734ec83d47964f144be6c573e6091a5094281872b39d15",
+   "size": 34576,
+   "what": "RAM only: bring libJit_fx2_SD62.so (27656 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD8": {
+   "file": "libJit_fx2_SD8.so",
+   "sha256": "4d043e1f2427506fc1ef974b78f1148223828ab1ce9d719941726362e516fb9e",
+   "size": 34512,
+   "what": "RAM only: bring libJit_fx2_SD63.so (27664 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD9": {
+   "file": "libJit_fx2_SD9.so",
+   "sha256": "f2037fb740cc5d25fb34ef4091a4168c08b4381ac896ccac0a9ec3db5fc406da",
+   "size": 43744,
+   "what": "RAM only: bring libJit_fx2_SD64.so (36896 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD10": {
+   "file": "libJit_fx2_SD10.so",
+   "sha256": "7eba0d1d9c4b977eb64b93728c0c8e620f8fb45a4207d9a0583caa116a41cf2e",
+   "size": 43824,
+   "what": "RAM only: bring libJit_fx2_SD65.so (36904 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD11": {
+   "file": "libJit_fx2_SD11.so",
+   "sha256": "452c40fd9524ee83379618986d9964873872c1297ef4f2da5c2897a6e8b7212f",
+   "size": 34160,
+   "what": "RAM only: bring libJit_fx2_SD66.so (27240 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD12": {
+   "file": "libJit_fx2_SD12.so",
+   "sha256": "0a64342177ee613369ab0da64fc0da21ce5f1c70ba4e5a731c5adf570de63bac",
+   "size": 42336,
+   "what": "RAM only: bring libJit_fx2_SD67.so (35416 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD13": {
+   "file": "libJit_fx2_SD13.so",
+   "sha256": "ce7eaab5750697a5ad3c82ae20ad0002a80989034fd80e59544be6db69149027",
+   "size": 26752,
+   "what": "RAM only: bring libJit_fx2_L13.so (19832 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD14": {
+   "file": "libJit_fx2_SD14.so",
+   "sha256": "434debc36fb1f9365ca20646b57c0e8ab5e165c4745fcb72e329b9e7246c96ee",
+   "size": 38520,
+   "what": "RAM only: bring libJit_fx2_H5.so (31680 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD15": {
+   "file": "libJit_fx2_SD15.so",
+   "sha256": "495c4b0b6032149f76cc70d149a344e7531e5c35d40054a5780f7b6bbc446e1d",
+   "size": 38536,
+   "what": "RAM only: bring libJit_fx2_P5.so (31696 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD16": {
+   "file": "libJit_fx2_SD16.so",
+   "sha256": "5598b9fdb6a26b3e7b658254f55a379f194deb352a8241f2a2749335e360befa",
+   "size": 38520,
+   "what": "RAM only: bring libJit_fx2_L5.so (31680 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD17": {
+   "file": "libJit_fx2_SD17.so",
+   "sha256": "42d67d5871373878600a90561b8584aee07c2b192b9515b0491d4c7f65ba8f71",
+   "size": 23152,
+   "what": "RAM only: bring libJit_fx2_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD18": {
+   "file": "libJit_fx2_SD18.so",
+   "sha256": "6c1b764bc5a0278e0a2339906446713e2949dbf06ffb255fac69436bcc184a6b",
+   "size": 24288,
+   "what": "RAM only: bring libJit_fx2_S16.so (17368 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD19": {
+   "file": "libJit_fx2_SD19.so",
+   "sha256": "5162368073a14d16d37bbf9d99fb06fe2aeceba491993eb7902418198a9aae62",
+   "size": 38520,
+   "what": "RAM only: bring libJit_fx2_K5.so (31680 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD20": {
+   "file": "libJit_fx2_SD20.so",
+   "sha256": "b30d927265e34e4ab52c9ac25ea30fa72db1c702eaefca7d38bd8ff3b2d907f0",
+   "size": 38520,
+   "what": "RAM only: bring libJit_fx2_J5.so (31680 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD21": {
+   "file": "libJit_fx2_SD21.so",
+   "sha256": "6978f811a0969d0d5bbddd927dbf7fe6fe96feeaee43ded6922598b035498e5d",
+   "size": 23744,
+   "what": "RAM only: bring libJit_fx2_K16.so (16824 bytes) of the start-up loader to the camera's RAM disk"
+  },
+  "SD30": {
+   "file": "libJit_fx2_SD30.so",
+   "sha256": "1d3e8a1d0dc6b6df625ebf9cb235841b79ac00ff368810d17180875183d253e2",
+   "size": 11872,
+   "what": "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"
+  },
+  "SD40": {
+   "file": "libJit_fx2_SD40.so",
+   "sha256": "4b9d530a6b2ae1543554dd7f70de7505aed862546981eee755b1853dd741bc68",
+   "size": 14864,
+   "what": "FLASH: install the start-up loader (copies its checked files to /etc/fx2boot and writes /etc/ld.so.preload)"
+  },
+  "SD41": {
+   "file": "libJit_fx2_SD41.so",
+   "sha256": "a4d60307a4ac0af95c665e5d847b084e41a0d32f7ac3f260fb737faaf0efce8c",
+   "size": 7288,
+   "what": "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/fx2boot and RAM marks)"
+  },
+  "SD42": {
+   "file": "libJit_fx2_SD42.so",
+   "sha256": "602d6c1d3f8f827897ca92615c3c2b4910ffd10991f4285ec6aa845031f36d8a",
+   "size": 22472,
+   "what": "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"
+  },
+  "SD50": {
+   "file": "libJit_fx2_SD50.so",
+   "sha256": "d2599e291d99687eec0906557d08b7d4243e0fa1b356a132c8e9093f25dbf5ef",
+   "size": 4208,
+   "what": "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"
+  },
+  "SD51": {
+   "file": "libJit_fx2_SD51.so",
+   "sha256": "4352e611a2105d3378f4e91de76cf6d4f7d46c5efc153ddd597f78b629d13dd2",
+   "size": 4224,
+   "what": "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 23.98p/24p NTSC)"
+  },
+  "SD52": {
+   "file": "libJit_fx2_SD52.so",
+   "sha256": "bbcbfbd522e95c43503880a0d00b3bee03d84c8cf362f661d22c22c1d0b2f00e",
+   "size": 4224,
+   "what": "RAM only: choose the helper's plan for SD30: og2560pal (3840x2560 open gate 25p PAL)"
+  },
+  "SD53": {
+   "file": "libJit_fx2_SD53.so",
+   "sha256": "01d9ed291d1e9e19bf4d30c9ededa0e262d0188081ed87b2629636216f2e75ba",
+   "size": 4304,
+   "what": "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"
+  },
+  "SD54": {
+   "file": "libJit_fx2_SD54.so",
+   "sha256": "a3587b5ad115cf9949deff9c754e7b85664efc32c8803f254ae27b68cbcb21f9",
+   "size": 4248,
+   "what": "RAM only: choose the helper's plan for SD30: squeeze (squeezed open gate, stock encoder side)"
+  },
+  "SD55": {
+   "file": "libJit_fx2_SD55.so",
+   "sha256": "f2adb5e1706d154f90a965d7cb35432eb8253cbc04e02a657da606de1da4648b",
+   "size": 4192,
+   "what": "RAM only: choose the helper's plan for SD30: og57 (5760x3840 300 Mbps open gate 23.98p/24p NTSC)"
+  },
+  "SD56": {
+   "file": "libJit_fx2_SD56.so",
+   "sha256": "7fa0f9d26a7b7a206a463442502e57e9508e27d636dd13adba48cdcafb739e45",
+   "size": 4248,
+   "what": "RAM only: choose the helper's plan for SD30: og57pal (5760x3840 300 Mbps open gate 25p PAL)"
+  },
+  "SD57": {
+   "file": "libJit_fx2_SD57.so",
+   "sha256": "3ebba7cd20cdeb47413a70ff05c10319c0033438a5bc29a21b0cd01d358474b7",
+   "size": 4248,
+   "what": "RAM only: choose the helper's plan for SD30: og57nometa (5760x3840 without MP4 headers)"
+  },
+  "SD58": {
+   "file": "libJit_fx2_SD58.so",
+   "sha256": "355bafc4791ee27268a97ab83ae0c73e97cab347b5c21c53b13a736227e6d377",
+   "size": 4304,
+   "what": "FLASH (one empty file): switch the start-up hook off (/etc/fx2boot/off)"
+  },
+  "SD59": {
+   "file": "libJit_fx2_SD59.so",
+   "sha256": "71261df9a61048b17c402ba3e61be87bece0cc3a5d8b7507cf5755c2a081cdcb",
+   "size": 3768,
+   "what": "FLASH: switch the start-up hook on again (removes /etc/fx2boot/off)"
+  },
+  "SD60": {
+   "file": "libJit_fx2_SD60.so",
+   "sha256": "66e0cf25d67f69dcf2102292e0c29da0dcd4a56e9a7f61e89faa52d608595b4d",
+   "size": 26848,
+   "what": "outside im.elf: read-only check of ogfile2560_hs_s_fx2_v2"
+  },
+  "SD61": {
+   "file": "libJit_fx2_SD61.so",
+   "sha256": "1aebd9ec23017d7cac82087c22c970b5b00e32b3e17c4fe7c23d370f15262677",
+   "size": 64552,
+   "what": "outside im.elf: read-only check fx2read_v5 reading im.elf maps and memory"
+  },
+  "SD62": {
+   "file": "libJit_fx2_SD62.so",
+   "sha256": "43e2fdaf3c5a61f9b011614083a67047926e33294171ffca1f87fc1b3f981c20",
+   "size": 27656,
+   "what": "outside im.elf: apply ogfile2560_hs_s_fx2_v2 (3840x2560 encoder + MP4 headers)"
+  },
+  "SD63": {
+   "file": "libJit_fx2_SD63.so",
+   "sha256": "5a193e9497ede6ed0ff5428621ec5a5df24da167d9d2072e08f9cbcf0ed60ad5",
+   "size": 27664,
+   "what": "outside im.elf: put back ogfile2560_hs_s_fx2_v2 (or v1)"
+  },
+  "SD64": {
+   "file": "libJit_fx2_SD64.so",
+   "sha256": "3e19c1df535f1fbb1fc45736590f8bc18edfdbcbf2287fa418df672435c75fb6",
+   "size": 36896,
+   "what": "outside im.elf: apply ogfile57r300m1_fx2_v4 (5760x3840 300 Mbps + MP4 headers)"
+  },
+  "SD65": {
+   "file": "libJit_fx2_SD65.so",
+   "sha256": "5fc37bcc25a09341aa995bf06354b53f8b4586ec0c5e33d924d3195d4ae7dbb1",
+   "size": 36904,
+   "what": "outside im.elf: put back ogfile57r300m1_fx2_v4 (or v3)"
+  },
+  "SD66": {
+   "file": "libJit_fx2_SD66.so",
+   "sha256": "b850d03f97ec6deb33036986510ab768e1b6325ffc399a6dc048567e6d1e9f0d",
+   "size": 27240,
+   "what": "outside im.elf: apply ogfile2560_hs_s_fx2_v1 (3840x2560 without MP4 headers)"
+  },
+  "SD67": {
+   "file": "libJit_fx2_SD67.so",
+   "sha256": "e0bc671c8c4cfedd2c5a1497f2012e5180fb0b20ac4c7961a23ed5dadcff8e0d",
+   "size": 35416,
+   "what": "outside im.elf: apply ogfile57r300m1_fx2_v3 (5760x3840 without MP4 headers)"
+  }
+ }
+}

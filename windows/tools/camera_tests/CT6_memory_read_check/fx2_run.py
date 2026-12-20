@@ -203,8 +203,60 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+PREFIX_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "SD": 7100}
+def step_prefix(key):
+    p = key.rstrip("0123456789")
+    return p if p and len(p) < len(key) and key[len(p):].isdigit() else key[:1]
+# --- loader steps: begin (helper_fx2/sdboot/update_runner.py writes this block)
+# The start-up loader, build fx2boot_v2 ("sdboot": helper_fx2/sdboot/, OFFLINE-EMULATED ONLY; NOT run on hardware).
+# SD1..SD21 stage its files to RAM (/tmp_wbshd/fx2boot), SD50..SD57 choose a RAM-run plan, SD30 runs from RAM, SD42 reads status;
+# SD40 installs on flash (/etc/fx2boot and /etc/ld.so.preload), SD41 uninstalls, SD58/SD59 toggle /etc/fx2boot/off.
+# Any step in LOADER_FLASH can write flash and requires --writes-flash besides --writes-memory.
+LOADER_STEPS = {
+    "SD1": ("sdboot/libJit_fx2_SD1.so", "96ad549de224af5a5bd6ac97f52f92abe80251ff8bc3ab6caf41f3786fbdef19", "RAM only: bring fx2boot_helper (35112 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD2": ("sdboot/libJit_fx2_SD2.so", "dc082fcace51e3eae1dec323c004dfb1fd8f11f40d04b1b06f148bebdca90396", "RAM only: bring fx2boot_cp.so (6064 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD3": ("sdboot/libJit_fx2_SD3.so", "134ed68f19f928ef91679c74f7120cb4e06bc410b8e18be7fb10f5a46d5b9ae5", "RAM only: bring fx2boot_hook.so (7816 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD4": ("sdboot/libJit_fx2_SD4.so", "a9d289ce6060a908c55a9aa9a3758b2c0480bae2e05049d4263d41cf30d3e2b6", "RAM only: bring libJit_fx2_SD61.so (64552 bytes, piece 1 of 2) of the start-up loader to the camera's RAM disk"),
+    "SD5": ("sdboot/libJit_fx2_SD5.so", "cabd5cfa0d1e65dcaba37434902d98b30558a41d0befeb5d91769dbf6e432e5a", "RAM only: bring libJit_fx2_SD61.so (64552 bytes, piece 2 of 2) of the start-up loader to the camera's RAM disk"),
+    "SD6": ("sdboot/libJit_fx2_SD6.so", "a65a7bcef5a347b69f670e277ad0a77fdf6f9817ad504fa00b30d93438f94055", "RAM only: bring libJit_fx2_SD60.so (26848 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD7": ("sdboot/libJit_fx2_SD7.so", "f06bddc05189a0eb60734ec83d47964f144be6c573e6091a5094281872b39d15", "RAM only: bring libJit_fx2_SD62.so (27656 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD8": ("sdboot/libJit_fx2_SD8.so", "4d043e1f2427506fc1ef974b78f1148223828ab1ce9d719941726362e516fb9e", "RAM only: bring libJit_fx2_SD63.so (27664 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD9": ("sdboot/libJit_fx2_SD9.so", "f2037fb740cc5d25fb34ef4091a4168c08b4381ac896ccac0a9ec3db5fc406da", "RAM only: bring libJit_fx2_SD64.so (36896 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD10": ("sdboot/libJit_fx2_SD10.so", "7eba0d1d9c4b977eb64b93728c0c8e620f8fb45a4207d9a0583caa116a41cf2e", "RAM only: bring libJit_fx2_SD65.so (36904 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD11": ("sdboot/libJit_fx2_SD11.so", "452c40fd9524ee83379618986d9964873872c1297ef4f2da5c2897a6e8b7212f", "RAM only: bring libJit_fx2_SD66.so (27240 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD12": ("sdboot/libJit_fx2_SD12.so", "0a64342177ee613369ab0da64fc0da21ce5f1c70ba4e5a731c5adf570de63bac", "RAM only: bring libJit_fx2_SD67.so (35416 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD13": ("sdboot/libJit_fx2_SD13.so", "ce7eaab5750697a5ad3c82ae20ad0002a80989034fd80e59544be6db69149027", "RAM only: bring libJit_fx2_L13.so (19832 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD14": ("sdboot/libJit_fx2_SD14.so", "434debc36fb1f9365ca20646b57c0e8ab5e165c4745fcb72e329b9e7246c96ee", "RAM only: bring libJit_fx2_H5.so (31680 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD15": ("sdboot/libJit_fx2_SD15.so", "495c4b0b6032149f76cc70d149a344e7531e5c35d40054a5780f7b6bbc446e1d", "RAM only: bring libJit_fx2_P5.so (31696 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD16": ("sdboot/libJit_fx2_SD16.so", "5598b9fdb6a26b3e7b658254f55a379f194deb352a8241f2a2749335e360befa", "RAM only: bring libJit_fx2_L5.so (31680 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD17": ("sdboot/libJit_fx2_SD17.so", "42d67d5871373878600a90561b8584aee07c2b192b9515b0491d4c7f65ba8f71", "RAM only: bring libJit_fx2_L16.so (16232 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD18": ("sdboot/libJit_fx2_SD18.so", "6c1b764bc5a0278e0a2339906446713e2949dbf06ffb255fac69436bcc184a6b", "RAM only: bring libJit_fx2_S16.so (17368 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD19": ("sdboot/libJit_fx2_SD19.so", "5162368073a14d16d37bbf9d99fb06fe2aeceba491993eb7902418198a9aae62", "RAM only: bring libJit_fx2_K5.so (31680 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD20": ("sdboot/libJit_fx2_SD20.so", "b30d927265e34e4ab52c9ac25ea30fa72db1c702eaefca7d38bd8ff3b2d907f0", "RAM only: bring libJit_fx2_J5.so (31680 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD21": ("sdboot/libJit_fx2_SD21.so", "6978f811a0969d0d5bbddd927dbf7fe6fe96feeaee43ded6922598b035498e5d", "RAM only: bring libJit_fx2_K16.so (16824 bytes) of the start-up loader to the camera's RAM disk"),
+    "SD30": ("sdboot/libJit_fx2_SD30.so", "1d3e8a1d0dc6b6df625ebf9cb235841b79ac00ff368810d17180875183d253e2", "RAM only: start the start-up loader's helper once, now, from the RAM copy (the chosen plan); no flash is written"),
+    "SD40": ("sdboot/libJit_fx2_SD40.so", "4b9d530a6b2ae1543554dd7f70de7505aed862546981eee755b1853dd741bc68", "FLASH: install the start-up loader (copies its checked files to /etc/fx2boot and writes /etc/ld.so.preload)"),
+    "SD41": ("sdboot/libJit_fx2_SD41.so", "a4d60307a4ac0af95c665e5d847b084e41a0d32f7ac3f260fb737faaf0efce8c", "FLASH: uninstall the start-up loader (removes /etc/ld.so.preload first, then /etc/fx2boot and RAM marks)"),
+    "SD42": ("sdboot/libJit_fx2_SD42.so", "602d6c1d3f8f827897ca92615c3c2b4910ffd10991f4285ec6aa845031f36d8a", "read-only: status of the start-up loader (what is installed, RAM staging, helper log & reports)"),
+    "SD50": ("sdboot/libJit_fx2_SD50.so", "d2599e291d99687eec0906557d08b7d4243e0fa1b356a132c8e9093f25dbf5ef", "RAM only: choose the helper's plan for SD30: check (read-only SD61 from outside im.elf)"),
+    "SD51": ("sdboot/libJit_fx2_SD51.so", "4352e611a2105d3378f4e91de76cf6d4f7d46c5efc153ddd597f78b629d13dd2", "RAM only: choose the helper's plan for SD30: og2560 (3840x2560 open gate 23.98p/24p NTSC)"),
+    "SD52": ("sdboot/libJit_fx2_SD52.so", "bbcbfbd522e95c43503880a0d00b3bee03d84c8cf362f661d22c22c1d0b2f00e", "RAM only: choose the helper's plan for SD30: og2560pal (3840x2560 open gate 25p PAL)"),
+    "SD53": ("sdboot/libJit_fx2_SD53.so", "01d9ed291d1e9e19bf4d30c9ededa0e262d0188081ed87b2629636216f2e75ba", "RAM only: choose the helper's plan for SD30: og2560nometa (3840x2560 without MP4 headers)"),
+    "SD54": ("sdboot/libJit_fx2_SD54.so", "a3587b5ad115cf9949deff9c754e7b85664efc32c8803f254ae27b68cbcb21f9", "RAM only: choose the helper's plan for SD30: squeeze (squeezed open gate, stock encoder side)"),
+    "SD55": ("sdboot/libJit_fx2_SD55.so", "f2adb5e1706d154f90a965d7cb35432eb8253cbc04e02a657da606de1da4648b", "RAM only: choose the helper's plan for SD30: og57 (5760x3840 300 Mbps open gate 23.98p/24p NTSC)"),
+    "SD56": ("sdboot/libJit_fx2_SD56.so", "7fa0f9d26a7b7a206a463442502e57e9508e27d636dd13adba48cdcafb739e45", "RAM only: choose the helper's plan for SD30: og57pal (5760x3840 300 Mbps open gate 25p PAL)"),
+    "SD57": ("sdboot/libJit_fx2_SD57.so", "3ebba7cd20cdeb47413a70ff05c10319c0033438a5bc29a21b0cd01d358474b7", "RAM only: choose the helper's plan for SD30: og57nometa (5760x3840 without MP4 headers)"),
+    "SD58": ("sdboot/libJit_fx2_SD58.so", "355bafc4791ee27268a97ab83ae0c73e97cab347b5c21c53b13a736227e6d377", "FLASH (one empty file): switch the start-up hook off (/etc/fx2boot/off)"),
+    "SD59": ("sdboot/libJit_fx2_SD59.so", "71261df9a61048b17c402ba3e61be87bece0cc3a5d8b7507cf5755c2a081cdcb", "FLASH: switch the start-up hook on again (removes /etc/fx2boot/off)"),
+}
+LOADER_STAGE = ("SD1", "SD2", "SD3", "SD4", "SD5", "SD6", "SD7", "SD8", "SD9", "SD10", "SD11", "SD12", "SD13", "SD14", "SD15", "SD16", "SD17", "SD18", "SD19", "SD20", "SD21")
+LOADER_PLANS = {"check": "SD50", "og2560": "SD51", "og2560pal": "SD52", "og2560nometa": "SD53", "squeeze": "SD54", "og57": "SD55", "og57pal": "SD56", "og57nometa": "SD57"}
+LOADER_FLASH = ("SD40", "SD41", "SD58", "SD59")
+LOADER_BUILD = "fx2boot_v2"
+# --- loader steps: end
+WRITE_STEPS.update(LOADER_STEPS)
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+LEVELS.update({k: (PREFIX_BASES.get(step_prefix(k), PREFIX_BASES[k[0]])) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records
@@ -929,9 +981,12 @@ def main():
     ap.add_argument("--clear-result", metavar="SHA256", help="first delete the result file of an earlier run from the RAM disk, only if its SHA-256 is this")
     ap.add_argument("--firmware-shown")
     ap.add_argument("--writes-memory", action="store_true", help="needed for a write step (%s): it changes the running camera's memory" % ", ".join(WRITE_STEPS))
+    ap.add_argument("--writes-flash", action="store_true", help="needed for a flash-install/uninstall loader step: it modifies /etc on camera flash")
     a = ap.parse_args()
     if a.which in WRITE_STEPS and a.go and not (a.dry_run or a.selftest) and not a.writes_memory:
         raise SystemExit("%s is a write step: %s. It needs --writes-memory as well. Use fx2_apply.py. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
+    if a.which in globals().get("LOADER_FLASH", ()) and a.go and not (a.dry_run or a.selftest) and not a.writes_flash:
+        raise SystemExit("%s writes to camera flash (%s). It needs --writes-flash as well. Nothing was sent." % (a.which, WRITE_STEPS[a.which][2]))
     lib = use(a.which)
     if a.dry_run or a.selftest:
         if a.selftest:                              # --dry-run and --selftest win over --go (the launchers always pass --go): nothing is sent

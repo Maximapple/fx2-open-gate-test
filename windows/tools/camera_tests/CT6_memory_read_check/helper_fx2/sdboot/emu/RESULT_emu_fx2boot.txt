@@ -1,0 +1,34 @@
+PASS  5.1a pins exact SHA-256 match  -- 20 files checked
+PASS  5.1b tested binary hashes  -- pins=d1f81b29c6fa6035 hook=4c35420ce9cdae15 cp=21b4ae0cd5e38702 helper=0189a0c83044253d
+PASS  5.2 storm test (10 launches)  -- spawns=1
+PASS  5.3a broken-claim spawns >1  -- spawns=2
+PASS  5.3b broken-claim removes loader  -- preload_left=False flash_left=False
+PASS  5.3c broken-claim unlinks preload first + fsync(/etc)
+PASS  5.4 Rule E hook does not skip cold boot or off
+PASS  5.4 Rule A1 first cold boot no SD creates empty nosd
+PASS  5.4 Rule A2 second cold boot no SD removes loader
+PASS  5.4 Rule A3 card without file clears nosd, keeps loader
+PASS  5.4 Rule A4 short stub (<512 B) treated as no SD
+PASS  5.4 Rule B1 crash 1 keeps try1
+PASS  5.4 Rule B2 crash 2 keeps try1+try2
+PASS  5.4 Rule B3 boot 3 after 2 crashes removes loader
+PASS  5.4 Rule B4 read-only plan tracked on crash
+PASS  5.4 Rule B5 healthy 60s clears try1
+PASS  5.4 L-3 PID reuse (starttime changed) keeps try1
+PASS  5.4 M-3 run_off_putback crash keeps try1
+PASS  5.4 Rule C (non-empty nosd) removes loader
+PASS  5.4 Rule C (try2 without try1) removes loader
+PASS  5.4 Rule C (symlink try1) removes loader
+PASS  5.4 Rule C (stray try3 (ctr_dir_healthy)) removes loader
+PASS  5.4 Rule C (stray attempt1 (ctr_dir_healthy)) removes loader
+PASS  5.4 Rule 4 FAT16 2-cluster subdir FX2BOOT/SETTINGS.TXT
+PASS  5.4 M-4 exFAT NoFatChain=1 subdir FX2BOOT/SETTINGS.TXT
+PASS  5.4 M-1 embedded NUL rejected without removal
+PASS  5.4 Rule 4 unrecognized plan rejected without removal
+PASS  5.4 Rule 4 oversized (>256 B) file rejected without removal
+PASS  5.4 H-1 g_is_now preserves active boot claim & lock
+PASS  5.4 SD40 refuses install at suspend_stats==0
+PASS  5.4 SD40 reinstall unlinks preload+fsync BEFORE copy & clears stale counters
+PASS  5.4 SD41 uninstall removes preload, .new, flash
+PASS  5.4 fx2#16 SD42 shows concise diag lines
+ALL PASS (33 checks)

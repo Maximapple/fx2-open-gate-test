@@ -1,0 +1,117 @@
+{
+ "build": "fx2boot_v2",
+ "model": "ILME-FX2",
+ "firmware": "1.01",
+ "firmware_version_txt": "45002_02.2025101101",
+ "status": "OFFLINE-EMULATED ONLY",
+ "sd_paths": [
+  "FX2BOOT/SETTINGS.TXT",
+  "FX2BOOT.TXT"
+ ],
+ "sd_nodes": [
+  "/dev/mmcb1",
+  "/dev/mmcb"
+ ],
+ "sd_file_cap_bytes": 256,
+ "plans": {
+  "check": {
+   "steps": [
+    "SD61"
+   ],
+   "backs": [],
+   "is_read": true
+  },
+  "og2560": {
+   "steps": [
+    "L13",
+    "H5",
+    "L16",
+    "SD62",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560pal": {
+   "steps": [
+    "L13",
+    "P5",
+    "L16",
+    "SD62",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og2560nometa": {
+   "steps": [
+    "L13",
+    "H5",
+    "L16",
+    "SD66",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "squeeze": {
+   "steps": [
+    "SD63",
+    "L13",
+    "L5",
+    "S16"
+   ],
+   "backs": [
+    "SD63"
+   ],
+   "is_read": false
+  },
+  "og57": {
+   "steps": [
+    "L13",
+    "K5",
+    "K16",
+    "SD64",
+    "S16"
+   ],
+   "backs": [
+    "SD65"
+   ],
+   "is_read": false
+  },
+  "og57pal": {
+   "steps": [
+    "L13",
+    "J5",
+    "K16",
+    "SD64",
+    "S16"
+   ],
+   "backs": [
+    "SD65"
+   ],
+   "is_read": false
+  },
+  "og57nometa": {
+   "steps": [
+    "L13",
+    "K5",
+    "K16",
+    "SD67",
+    "S16"
+   ],
+   "backs": [
+    "SD65"
+   ],
+   "is_read": false
+  }
+ },
+ "payload_count": 20,
+ "stage_count": 21
+}
