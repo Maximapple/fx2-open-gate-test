@@ -224,10 +224,15 @@ WRITE_STEPS.update({
     "DC17": ("libJit_fx2_lcddcal_putback.so", "e8cd8b8f6dfa243b478cf7dc40c4547075020487a897052bd6ca3c83efeb4336", "put back lcddcal_fx2_v1 (restore stock VPH P1 hooks and cave; OFFLINE-EMULATED ONLY)"),
     "DP16": ("libJit_fx2_dsqprot_apply.so", "57a20604dd39a9839cef9acdcb63d2972837caeb46dbe26f982ef0f99f1e304f", "apply dsqprot_fx2_v1 (Family B2 photo-mode desqueeze protect; mutually exclusive w/ S16; OFFLINE-EMULATED ONLY)"),
     "DP17": ("libJit_fx2_dsqprot_putback.so", "e8ebea093b8f9b5bc68d5d68b0612148cb57abb18d5c48a2a8d8de6a2206972a", "put back dsqprot_fx2_v1 (restore stock VDF DSQ_CALC; OFFLINE-EMULATED ONLY)"),
+    "RT16": ("libJit_fx2_rt300_apply.so", "408e71fb643ac4f4c9f5c1d9650d2ca4a2e5664c099ce7a57a1aad72d5f7ad07", "apply og_rt300_fx2_v1 (MovieRemain::CalcRecordableTime 300 Mbps fix; 11 OG profiles; never pair w/ --rate100; OFFLINE-EMULATED ONLY)"),
+    "RT17": ("libJit_fx2_rt300_putback.so", "37c6cca7d09efb7bec1db0eccb0ae318f03a99dadca2652a781b5d257b490b56", "put back og_rt300_fx2_v1 (restore stock CalcRecordableTime call in libmpr.so; OFFLINE-EMULATED ONLY)"),
+    "IR16": ("libJit_fx2_ibisroll_apply.so", "c4a8e00db9438f63d6e83b0f427466bdc51d2fc5d6233a2dbdd68f4974ea8f1a", "apply ibisroll_fx2_v1 (IBIS roll lock 6g/3w @ 0xb49520/0xb49d96/0xb49da2; OFFLINE-EMULATED ONLY)"),
+    "IR17": ("libJit_fx2_ibisroll_putback.so", "7b2281a1a50f4a43470b4ac5808fb80d324646c1cfdc16e26291b76a4d33a69f", "put back ibisroll_fx2_v1 (restore stock IBIS roll lock sites; OFFLINE-EMULATED ONLY)"),
 })
 
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400, "HL": 7500, "DC": 7600, "DP": 7800}
+_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400, "HL": 7500, "DC": 7600, "DP": 7800, "RT": 8500, "IR": 8600}
+STEP_LEVEL_NUM = {"RT16": "8516", "RT17": "8517", "IR16": "8616", "IR17": "8617"}
 LEVELS.update({k: (_LEVEL_BASES[k[:2]] if k[:2] in _LEVEL_BASES else _LEVEL_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
@@ -255,7 +260,7 @@ def write_result(data):
     outcome = ("UNDO INCOMPLETE" if pick("!! UNDO INCOMPLETE") or pick("UNDO INCOMPLETE") else "DONE" if pick("DONE: ") else "NOTHING TO DO" if pick("NOTHING TO DO") else
                "NOT DONE (everything put back)" if pick("NOT DONE: ") else "NOTHING WRITTEN" if any("nothing is written" in ln for ln in lines) else "UNKNOWN")
     problems = [ln for ln in lines if ln.startswith("!!")]
-    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % step_level(WHICH)),
+    return {"bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "header_ok": lines[0].startswith("readcheck 1 level %s" % STEP_LEVEL_NUM.get(WHICH, step_level(WHICH))),
             "euid": "see the result", "sections": [ln for ln in lines if ln.startswith("== ")], "problems": len(problems),
             "complete": any(ln.startswith("== done") for ln in lines[-3:]),
             "s3": {"step": WHICH, "what": WRITE_STEPS[WHICH][2], "outcome": outcome, "ok": outcome in ("DONE", "NOTHING TO DO"),
@@ -563,7 +568,7 @@ def known_answer(session, camera):
 def run_helper(data):
     """What loading the uploaded bytes gives on a model FX2: the real AArch64 code in Unicorn if it is installed, else a canned text."""
     if WHICH in WRITE_STEPS:                        # the write libraries are emulated by helper_fx2/emu_fx2_write.py; here only the session flow is simulated
-        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (step_level(WHICH), step_level(WHICH))
+        text = "readcheck 1 level %s\neuid 0\n== level %s\nDONE: every site holds the target bytes (canned)\n== done, bytes written before this line: 0\n" % (STEP_LEVEL_NUM.get(WHICH, step_level(WHICH)), STEP_LEVEL_NUM.get(WHICH, step_level(WHICH)))
         return text.encode(), "canned"
     try:
         import emu_fx2
