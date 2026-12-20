@@ -1,0 +1,84 @@
+{
+  "design": "lcddcal_fx2_v1",
+  "model": "ILME-FX2",
+  "firmware": "1.01",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "RAM-only LCD-only (r4==0) VPH P1 calibration preset warm-d65 (132 B compact Thumb-2 stub in 0xcccd00..0xcccf30, 6 BL hooks; EVF stock; zero dcal.bin). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0xcccd00",
+      "bytes": "00000000000000000000000000000000"
+    },
+    {
+      "addr": "0xcccd7c",
+      "bytes": "0000000000000000"
+    },
+    {
+      "addr": "0x5a88f8",
+      "bytes": "daf298f7"
+    },
+    {
+      "addr": "0xc7db86",
+      "bytes": "05f051fe"
+    },
+    {
+      "addr": "0xc7dc34",
+      "bytes": "05f0fafd"
+    },
+    {
+      "addr": "0xc7e28c",
+      "bytes": "05f0cefa"
+    },
+    {
+      "addr": "0x5a87a4",
+      "bytes": "dbf26bf0"
+    },
+    {
+      "addr": "0x5a87b4",
+      "bytes": "dbf2e3f0"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0xcccd00",
+      "old": "000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000",
+      "new": "0cb1b6f793bd7fb518a46b460326186814f8015b68434030a0f3c81001c3013ef5d10fbcb6f782fd70bd04b910a0b6f7a6bd0cb1b6f723be70b5cab00ba4e58a6a46932340f2005630f8024b6c4304f50074a40ab44288bf344622f8024b013bf2d16846b6f70bfe4ab070bd858078000002000000000000000200000000000000020004"
+    },
+    {
+      "addr": "0x5a88f8",
+      "old": "daf298f7",
+      "new": "24f302f2"
+    },
+    {
+      "addr": "0xc7db86",
+      "old": "05f051fe",
+      "new": "4ff0bbf8"
+    },
+    {
+      "addr": "0xc7dc34",
+      "old": "05f0fafd",
+      "new": "4ff064f8"
+    },
+    {
+      "addr": "0xc7e28c",
+      "old": "05f0cefa",
+      "new": "4ef038fd"
+    },
+    {
+      "addr": "0x5a87a4",
+      "old": "dbf26bf0",
+      "new": "24f3c1f2"
+    },
+    {
+      "addr": "0x5a87b4",
+      "old": "dbf2e3f0",
+      "new": "24f3bdf2"
+    }
+  ],
+  "preset": "warm-d65",
+  "cave": "0xcccd00..0xcccf30",
+  "stub_bytes": 132
+}

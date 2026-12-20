@@ -1,0 +1,36 @@
+{
+  "design": "dsqprot_fx2_v1",
+  "model": "ILME-FX2",
+  "firmware": "1.01",
+  "artifact": "cpapp-b.bin",
+  "artifact_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
+  "ram_only": true,
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "note": "Family B2 in-place VDF DSQ_CALC photo-mode aspect protection (100 B, 0 caves, cpapp-b.bin). Mutually exclusive with lcd32dsq_fx2_v1 (S16). OFFLINE-EMULATED ONLY.",
+  "guards": [
+    {
+      "addr": "0x1fa0ee",
+      "bytes": "dfe800f0030d1c41170076b3022e31d0052e1cd14ff4d06940f2a32a33e076b3022e06d0052e12d14ff080094ff02d0a29e04ff008094ff0030a24e0022e11d0052e04d14ff430794ff0e10a1be0"
+    },
+    {
+      "addr": "0x1fa13c",
+      "bytes": "0020a8f80000a8f80200200ca8f80440a8f80600b9e0"
+    }
+  ],
+  "writes": [
+    {
+      "addr": "0x1fa0ee",
+      "old": "dfe800f0030d1c41170076b3022e31d0052e1cd14ff4d06940f2a32a33e076b3022e06d0052e12d14ff080094ff02d0a29e04ff008094ff0030a24e0022e11d0052e04d14ff430794ff0e10a1be0",
+      "new": "022e01d0052e16d103283cd01ad8022e15d030b1012809d04ff430794ff0e10a31e04ff4d06940f2a32a2ce04ff080094ff02d0a27e056b9012820d010e0c8b102280fd04ff008094ff0030a1be0"
+    },
+    {
+      "addr": "0x1fa13c",
+      "old": "0020a8f80000a8f80200200ca8f80440a8f80600b9e0",
+      "new": "03b021463346bde8000fbde8f04000f0edb818b1f4e7"
+    }
+  ],
+  "overlaps_lcd32dsq_fx2_v1": true,
+  "mutually_exclusive_with": [
+    "S16"
+  ]
+}

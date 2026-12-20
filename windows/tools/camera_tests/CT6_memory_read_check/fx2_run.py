@@ -218,10 +218,16 @@ WRITE_STEPS.update({
     "FU38": ("libJit_fx2_FU38.so", "1c1ecab0fa469c7eb18b66c9d76c6188b0747516148a604c7bc289c503d96661", "put back extfmt_fx2_v1"),
     "LK16": ("libJit_fx2_lutck_apply.so", "6b38dbfdf708426300ebb1e239d2d30e558c52cc955607fdded233a728500bfb", "apply lutck_fx2_v1 (Display LUT Switch 0x576 + Select LUT 0x1e7; Still=0; OFFLINE-EMULATED ONLY)"),
     "LK17": ("libJit_fx2_lutck_putback.so", "ac159661fc64b2df6d29cc57679b1c2a6923118205432ae70a14551c415225bd", "put back lutck_fx2_v1 (restore stock Custom Key LUT flags; OFFLINE-EMULATED ONLY)"),
+    "HL16": ("libJit_fx2_histlvl_apply.so", "9c518940a910270947c8faba37c301b0c15ac377b6bd67ecf3249f44161e1554", "apply histlvl_fx2_v1 (electronic level on EVF/LCD Histogram DISP; 2 .rodata bytes; OFFLINE-EMULATED ONLY)"),
+    "HL17": ("libJit_fx2_histlvl_putback.so", "d3e8dfc1dd6e29b3744247d8cc4c18459284965d14d10dd5f2dc1f4f2ac47f59", "put back histlvl_fx2_v1 (restore stock Histogram DISP visibility; OFFLINE-EMULATED ONLY)"),
+    "DC16": ("libJit_fx2_lcddcal_apply.so", "1c2bfb8a54e4ffbd304231d6f90a35cdbde11647d3a2d89d9b167ecd488dc391", "apply lcddcal_fx2_v1 (LCD-only r4==0 warm-d65 VPH P1 cal, 132 B stub, EVF stock; OFFLINE-EMULATED ONLY)"),
+    "DC17": ("libJit_fx2_lcddcal_putback.so", "e8cd8b8f6dfa243b478cf7dc40c4547075020487a897052bd6ca3c83efeb4336", "put back lcddcal_fx2_v1 (restore stock VPH P1 hooks and cave; OFFLINE-EMULATED ONLY)"),
+    "DP16": ("libJit_fx2_dsqprot_apply.so", "57a20604dd39a9839cef9acdcb63d2972837caeb46dbe26f982ef0f99f1e304f", "apply dsqprot_fx2_v1 (Family B2 photo-mode desqueeze protect; mutually exclusive w/ S16; OFFLINE-EMULATED ONLY)"),
+    "DP17": ("libJit_fx2_dsqprot_putback.so", "e8ebea093b8f9b5bc68d5d68b0612148cb57abb18d5c48a2a8d8de6a2206972a", "put back dsqprot_fx2_v1 (restore stock VDF DSQ_CALC; OFFLINE-EMULATED ONLY)"),
 })
 
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400}
+_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800, "LK": 7400, "HL": 7500, "DC": 7600, "DP": 7800}
 LEVELS.update({k: (_LEVEL_BASES[k[:2]] if k[:2] in _LEVEL_BASES else _LEVEL_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):

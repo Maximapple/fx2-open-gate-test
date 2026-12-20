@@ -170,6 +170,12 @@ STEPS["ff4k60-58k50"] = ("FC16", "FK16", "FM19", "FU37")
 STEPS["putback-ff4k60-58k50"] = ("FU38", "FM20", "FK17", "FC17")
 STEPS["lut-custom-keys"] = ("LK16",)
 STEPS["lut-custom-keys-putback"] = ("LK17",)
+STEPS["histogram-level-overlay"] = ("HL16",)
+STEPS["histogram-level-overlay-putback"] = ("HL17",)
+STEPS["lcd-display-cal"] = ("DC16",)
+STEPS["lcd-display-cal-putback"] = ("DC17",)
+STEPS["desqueeze-photo-protect"] = ("DP16",)
+STEPS["desqueeze-photo-protect-putback"] = ("DP17",)
 HEVC_STEPS, HEVC_PUTBACK = ("rdD", "s25D"), ("s25E", "rdE")
 PAL_ONLY_FORMS = tuple(BEYOND) + ("hevc25", "putback-hevc25") + tuple("putback-" + f[2:] for f in BEYOND)
 # the forms --hevc25 goes with: a state with an encoder step and the screen step, or its put back (4:2:0 8-bit sizes stay AVC: the word only
@@ -435,6 +441,18 @@ def step_outcome():
         f = man.get("results", {}).get("ct6", {}).get("result", {}).get("s3")
         return (man.get("results", {}).get("which"), f) if f else (None, None)
     return None, None
+
+
+def replug_step_ok(k, f):
+    """Return (ok, detail) for a --replug step from the runner's saved s3 dict.
+    APP_CODE_STEPS (rdD/rdE/s25D/s25E) emit ready/verdict/header rather than ok/outcome."""
+    if not f:
+        return False, "the session did not finish"
+    if k in fx2_run.APP_CODE_STEPS:
+        name = "rdhevc" if k.startswith("rd") else "s25hevc"
+        ok = bool(f.get("ready") and ("fx2read_v5 %s " % name) in f.get("header", ""))
+        return ok, str(f.get("verdict") or f.get("outcome") or "no verdict")
+    return bool(f.get("ok")), "outcome " + str(f.get("outcome") or f.get("verdict") or "unknown")
 
 
 # ------------------------------------------------------------------ every step in ONE USB session (one_session.py, 2026-11-29)
@@ -809,9 +827,10 @@ def main():
             cmd += ["--clear-result", clear]
         rc = subprocess.run(cmd).returncode
         which, f = step_outcome()
-        if rc or which != k or not f or not f.get("ok"):
+        ok, detail = replug_step_ok(k, f) if not rc and which == k and f else (False, "the session did not finish")
+        if not ok:
             say()
-            say("STOPPED at step %d (%s): %s" % (n, k, "the session did not finish" if rc or which != k or not f else "outcome " + f["outcome"]))
+            say("STOPPED at step %d (%s): %s" % (n, k, detail))
             say("Steps before it are %s. To be sure of the camera's state: cold boot it (battery out for 10 seconds)." % ("applied" if applying else "put back"))
             if k == "L13" and f and "nothing is written" in " ".join(f.get("problem_lines", []) + [str(f.get("outcome_line"))]):
                 say("L13 refuses while the movie memory is still laid out the stock way: cold boot with the switch on STILL, then apply again.")
