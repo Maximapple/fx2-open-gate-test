@@ -203,8 +203,24 @@ WRITE_STEPS.update({
     "CF20": ("libJit_fx2_CF20.so", "7b99d24ca74d571eda09abd4274a5898ef375e28f53efca157392866fb52e81f", "put back the encoder-side design ogfile69_fx2_v1"),
 })
 
+# Wave 4.1 (2026-12-18): Uncropped FF 4K 60p/50p (0x5002, plan 0xA6), 3.5K OG/HD (0xA7/0xA8),
+# and 5.8K PAL 50p (0x0882, plans 0xA9/0xAA) in 4 atomic volatile RAM-only steps.
+# OFFLINE-EMULATED ONLY — not yet tested on physical hardware.
+WRITE_STEPS.update({
+    "FC16": ("libJit_fx2_FC16.so", "c772c66ee807afed781e8f61e6b0160308e891abd195ff960f18db8af43f84e7", "apply ff4k60_58k50_fx2_cave_v1 (49 dead UART shell caves, 14 spans / 19,596 B; OFFLINE-EMULATED ONLY)"),
+    "FC17": ("libJit_fx2_FC17.so", "ce4f653b71d1c88de4ffd84dba3db305134125a19bbb9f3ee74408c5a93260c4", "put back ff4k60_58k50_fx2_cave_v1"),
+    "FK16": ("libJit_fx2_FK16.so", "25bbb4b8604e24f5a63f38311c1e0f46c9cd6da05bbf21135c0e558d97be1cdd", "apply ff4k60_58k50_fx2_commit_v1 (62 CP ROM hook words + .rodata pointers; OFFLINE-EMULATED ONLY)"),
+    "FK17": ("libJit_fx2_FK17.so", "5d9d1966ac008db2eb5d53b8a60ccc4db84fa04e7ff8b155cad8524a61f15cb3", "put back ff4k60_58k50_fx2_commit_v1"),
+    "FM19": ("libJit_fx2_FM19.so", "45565d9c84d8eadaa1d0048ccd4a5d9b118c9365cec391ae6b36d8b370acf938", "apply og35k_mpr_av_fx2_v1 (av-cam.bin + libmpr.so 3.5K OG/HD support; OFFLINE-EMULATED ONLY)"),
+    "FM20": ("libJit_fx2_FM20.so", "abf40063f9190d173d496c85b9d32b940148a213eff1b8af48f9d77376fd1738", "put back og35k_mpr_av_fx2_v1"),
+    "FU36": ("libJit_fx2_FU36.so", "6a6387771776e683cc27f15ea18bee12075a9f37c164971ada25a8bf613b57b4", "read-only check extfmt_fx2_v1 (appFw.so Extended Format menu sites; OFFLINE-EMULATED ONLY)"),
+    "FU37": ("libJit_fx2_FU37.so", "a12396fa775a011565613db808c6e3cb3d3ad063cfb8a07b5280cc4c2a9dd454", "apply extfmt_fx2_v1 (appFw.so Extended Format RAM menu; OFFLINE-EMULATED ONLY)"),
+    "FU38": ("libJit_fx2_FU38.so", "1c1ecab0fa469c7eb18b66c9d76c6188b0747516148a604c7bc289c503d96661", "put back extfmt_fx2_v1"),
+})
+
 PINS.update({k: v[:2] for k, v in WRITE_STEPS.items()})
-LEVELS.update({k: {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300}[k[0]] + int(step_level(k))
+_LEVEL_BASES = {"L": 200, "S": 300, "N": 500, "B": 700, "H": 800, "F": 900, "Q": 1000, "P": 1100, "K": 1200, "J": 1300, "I": 1400, "G": 1500, "M": 1600, "V": 1700, "A": 1800, "X": 1900, "Z": 2100, "T": 2300, "D": 2500, "U": 2600, "Y": 2700, "E": 2800, "R": 4100, "O": 4200, "C": 4300, "FC": 4500, "FK": 4600, "FM": 4700, "FU": 4800}
+LEVELS.update({k: (_LEVEL_BASES[k[:2]] if k[:2] in _LEVEL_BASES else _LEVEL_BASES[k[0]]) + int(step_level(k))
                for k in WRITE_STEPS})
 # Pull request 19 of the public repo (a contributor's, merged 2026-11-29; folded into the map the same day, libraries byte for byte):
 # Steps that change one instruction of appFw.so's in-memory code (helper_fx2/rdhevc.c, s25hevc.c): XAVC S 4K 4:2:2 10-bit records

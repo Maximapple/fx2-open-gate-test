@@ -1,0 +1,47 @@
+{
+  "camera": "ILME-FX2 1.01",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "cpapp_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
+  "bss_bound": "0x1a2f000",
+  "cave_count": 49,
+  "span_count": 14,
+  "span_bytes": 19596,
+  "commit_words": 62,
+  "hs4k_state": {
+    "size": 47040,
+    "slots_off": 24324,
+    "ddx_58k_off": 46840,
+    "ddx_off": 46952
+  },
+  "rodata_sites": [
+    "0xdf6248",
+    "0xdf6308",
+    "0xe9448c"
+  ],
+  "cache_key_sites": [
+    "0x265b1c",
+    "0x265bc8",
+    "0x265f1a",
+    "0x26627c"
+  ],
+  "elf_checks": "7/7 PASS",
+  "arm32_emu_checks": "10/10 PASS (0 failures)",
+  "helpers": {
+    "libJit_fx2_FC16.so": {
+      "bytes": 53824,
+      "sha256": "c772c66ee807afed781e8f61e6b0160308e891abd195ff960f18db8af43f84e7"
+    },
+    "libJit_fx2_FC17.so": {
+      "bytes": 53824,
+      "sha256": "ce4f653b71d1c88de4ffd84dba3db305134125a19bbb9f3ee74408c5a93260c4"
+    },
+    "libJit_fx2_FK16.so": {
+      "bytes": 13456,
+      "sha256": "25bbb4b8604e24f5a63f38311c1e0f46c9cd6da05bbf21135c0e558d97be1cdd"
+    },
+    "libJit_fx2_FK17.so": {
+      "bytes": 13440,
+      "sha256": "5d9d1966ac008db2eb5d53b8a60ccc4db84fa04e7ff8b155cad8524a61f15cb3"
+    }
+  }
+}
