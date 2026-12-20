@@ -1,0 +1,57 @@
+{
+ "schema_version": 1,
+ "design": "lensaf_fx2_v1",
+ "build": "fx2_101",
+ "camera": "ILME-FX2, firmware 1.01",
+ "title": "Third-party E-mount lens model-ID filter bypass (cp_Mount_IsModelIdFiltered returns 0; volatile DMA RAM only)",
+ "kind": "ram_words",
+ "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+ "artifact": "cpapp-b.bin, RAM only (load base 0x108000)",
+ "cpapp_sha256": "eba723db657117a36d9593dacf640840aca893c0d6ee5d728de9d1996b8c5e29",
+ "persistent_writes": false,
+ "reference": "xcsilent/a7iv-video-extensions@ad4f4d63 (feature=lens-af)",
+ "sites": [
+  {
+   "ram_address": "0xb377d8",
+   "file_off": "0xa2f7d8",
+   "len": 4,
+   "old": "41f23a40",
+   "new": "00207047",
+   "note": "0xb377d8: movw r0, #lo16(flag) (41f23a40) -> movs r0, #0; bx lr (00207047); cp_Mount_IsModelIdFiltered always returns 0"
+  }
+ ],
+ "guards": [
+  {
+   "ram_address": "0xb377c8",
+   "file_off": "0xa2f7c8",
+   "len": 16,
+   "bytes": "022a88bf0123184000e0012008707047",
+   "note": "16B guard: classifier tail before getter entry (cl_off=8)"
+  },
+  {
+   "ram_address": "0xb377dc",
+   "file_off": "0xa2f7dc",
+   "len": 8,
+   "bytes": "c0f29c1000787047",
+   "note": "8B guard: getter tail (movt/ldrb/bx lr) (cl_off=28)"
+  },
+  {
+   "ram_address": "0xb37796",
+   "file_off": "0xa2f796",
+   "len": 8,
+   "bytes": "41f23a410022c0f2",
+   "note": "8B guard: classifier entry (movw/movs/movt) (cl_off=22)"
+  }
+ ],
+ "summary": {
+  "sites": 1,
+  "bytes": 4,
+  "patch_mode": "entry",
+  "classifier_va": "0xb37796",
+  "getter_va": "0xb377d8",
+  "flag_va": "0x19c143a",
+  "config_va": "0x131a597",
+  "getter_callers": 13,
+  "classifier_callers": 2
+ }
+}
