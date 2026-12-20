@@ -1,0 +1,49 @@
+{
+  "design": "m15_t47_cp_fx2_v1",
+  "build": "fx2_101",
+  "model": "ILME-FX2",
+  "firmware": "1.01",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "ram_only": true,
+  "fps_exact": 47.952047952047955,
+  "secondary_t47_rows_untouched": [
+    "0xe94f20",
+    "0xe94f68"
+  ],
+  "guards": [
+    {
+      "ram_address": "0xe94ee0",
+      "bytes": "01f10400640100002e0d000001f10400"
+    },
+    {
+      "ram_address": "0xe94f08",
+      "bytes": "640100002e0d000001f1040064010000"
+    }
+  ],
+  "sites": [
+    {
+      "ram_address": "0xe94ef0",
+      "old": "650100006810000001020100650100006810000001020100",
+      "new": "77010000a40f00000000000077010000a40f000000000000",
+      "note": "0x5002 47.952p H=375 V=4004 en=0 anti-SHR-dark-band"
+    }
+  ],
+  "libraries": {
+    "apply": {
+      "file": "libJit_fx2_m15_t47_cp_apply.so",
+      "size_bytes": 12000,
+      "sha256": "5e476497f69704768d714e9c1f2cec500b18b62d8cf0e5321a38f0a6dc7f4508",
+      "dt_needed": [
+        "libsencore.so"
+      ]
+    },
+    "putback": {
+      "file": "libJit_fx2_m15_t47_cp_putback.so",
+      "size_bytes": 12000,
+      "sha256": "031be1cf240debaac76c237b79719624c90d28ccce259b558a1392ab711bb785",
+      "dt_needed": [
+        "libsencore.so"
+      ]
+    }
+  }
+}

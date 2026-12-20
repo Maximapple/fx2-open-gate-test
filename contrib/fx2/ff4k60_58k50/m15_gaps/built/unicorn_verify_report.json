@@ -1,0 +1,57 @@
+{
+  "body": "fx2",
+  "status": "OFFLINE-EMULATED ONLY \u2014 not yet tested on physical hardware",
+  "zero_overlaps_vs_existing_ff4k60": true,
+  "mp_unicorn": {
+    "apply": true,
+    "idempotent": true,
+    "putback_exact": true,
+    "guard_refusal_0_writes": true,
+    "rollback_exact": true,
+    "m1_m8_pass": 8,
+    "h13_h16_pass": true,
+    "src0_abcd_pass": true
+  },
+  "cp_t47_unicorn": {
+    "apply": true,
+    "idempotent": true,
+    "putback_exact": true,
+    "guard_refusal_0_writes": true,
+    "rollback_exact": true,
+    "fps": 47.952047952047955
+  },
+  "libraries": {
+    "mp": {
+      "apply": {
+        "file": "libJit_fx2_m15_gaps_mp_apply.so",
+        "size_bytes": 18968,
+        "sha256": "dab8d515744ebd84b8e412a6737a7054018f3336dafd51be8c106aebd1c639dc",
+        "dt_needed": []
+      },
+      "putback": {
+        "file": "libJit_fx2_m15_gaps_mp_putback.so",
+        "size_bytes": 18952,
+        "sha256": "3a0b41195589d680fff58d259a8e66cf71394cd26128a365db5c6e23b1225471",
+        "dt_needed": []
+      }
+    },
+    "cp_t47": {
+      "apply": {
+        "file": "libJit_fx2_m15_t47_cp_apply.so",
+        "size_bytes": 12000,
+        "sha256": "5e476497f69704768d714e9c1f2cec500b18b62d8cf0e5321a38f0a6dc7f4508",
+        "dt_needed": [
+          "libsencore.so"
+        ]
+      },
+      "putback": {
+        "file": "libJit_fx2_m15_t47_cp_putback.so",
+        "size_bytes": 12000,
+        "sha256": "031be1cf240debaac76c237b79719624c90d28ccce259b558a1392ab711bb785",
+        "dt_needed": [
+          "libsencore.so"
+        ]
+      }
+    }
+  }
+}

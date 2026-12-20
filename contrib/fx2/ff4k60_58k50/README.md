@@ -6,7 +6,7 @@ Volatile RAM-only port of the Wave 4.1 Extended Format modes to Sony ILME-FX2 fi
 
 - **Uncropped Full-Frame 4K 60p / 50p** (`0x5002`, plan `0xA6`, `3840x2160`) with SplitEE + DDX
 - **3.5K Open Gate 60p / 50p** (`0x5002`, plan `0xA7`, `3456x2304`, LCD 3:2 gate + 31-row ZPD)
-- **3.5K High-Definition 60p / 50p** (`0x5002`, plan `0xA8`, `3456x1944`)
+- **3.5K High-Definition 60p / 50p** (`0x5002`, plan `0xA8`, `1920x1080` oversampled from `3504x1972`)
 - **5.8K PAL 50p** (`0x0882`, plans `0xA9` / `0xAA`, `5760x3240`) with catalog extension, ZafSgcTable, SLVS-EC policy safeguard, 1:1 DDX, SplitEE preview cache key separation, and PDAF crop scaling
 
 Zero flash writes, zero NAND writes, zero `Backup.bin` / NVRAM `BKID 0x00030072` writes, and zero start-up loader modifications. A 10-second battery pull returns the camera to stock.
