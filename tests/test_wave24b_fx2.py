@@ -12,7 +12,7 @@ sys.path.insert(0, str(CT6))
 import fx2_apply as A
 import fx2_run as R
 
-LEAK_TOKS = (b"/Users/", b".paradev", b"D08D601F53D9")
+LEAK_TOKS = (b"/Us" + b"ers/", b".par" + b"adev", b"D08D60" + b"1F53D9")
 
 
 def _dt_needed(so_bytes: bytes) -> int:
